@@ -788,12 +788,6 @@ abstract class AppLocalizations {
   /// **'No se pudo iniciar sesión con Google.'**
   String get googleFailed;
 
-  /// No description provided for @goalRestartFromStreak.
-  ///
-  /// In es, this message translates to:
-  /// **'Contar desde el inicio de mi racha actual'**
-  String get goalRestartFromStreak;
-
   /// No description provided for @account.
   ///
   /// In es, this message translates to:
@@ -853,6 +847,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Miembro desde {date}'**
   String memberSince(String date);
+
+  /// No description provided for @monthMarks.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} este mes'**
+  String monthMarks(int count);
+
+  /// No description provided for @goalMarks.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} en la meta'**
+  String goalMarks(int count);
+
+  /// No description provided for @goalSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Meta desde el {date}'**
+  String goalSince(String date);
+
+  /// No description provided for @goalStartAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio de mi racha'**
+  String get goalStartAuto;
+
+  /// No description provided for @goalStartUseStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar el inicio de mi racha'**
+  String get goalStartUseStreak;
+
+  /// No description provided for @goalStartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si ya llevas días, elige cuándo empezaste: las rayitas y el avance cuentan desde esa fecha.'**
+  String get goalStartHint;
+
+  /// No description provided for @statusInGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'en la meta'**
+  String get statusInGoal;
+
+  /// No description provided for @statusOutsideGoal.
+  ///
+  /// In es, this message translates to:
+  /// **'fuera de la meta'**
+  String get statusOutsideGoal;
 
   /// No description provided for @habitsCount.
   ///

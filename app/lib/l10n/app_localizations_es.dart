@@ -438,10 +438,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get googleFailed => 'No se pudo iniciar sesión con Google.';
 
   @override
-  String get goalRestartFromStreak =>
-      'Contar desde el inicio de mi racha actual';
-
-  @override
   String get account => 'Cuenta';
 
   @override
@@ -476,6 +472,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String memberSince(String date) {
     return 'Miembro desde $date';
   }
+
+  @override
+  String monthMarks(int count) {
+    return '$count este mes';
+  }
+
+  @override
+  String goalMarks(int count) {
+    return '$count en la meta';
+  }
+
+  @override
+  String goalSince(String date) {
+    return 'Meta desde el $date';
+  }
+
+  @override
+  String get goalStartAuto => 'Inicio de mi racha';
+
+  @override
+  String get goalStartUseStreak => 'Usar el inicio de mi racha';
+
+  @override
+  String get goalStartHint =>
+      'Si ya llevas días, elige cuándo empezaste: las rayitas y el avance cuentan desde esa fecha.';
+
+  @override
+  String get statusInGoal => 'en la meta';
+
+  @override
+  String get statusOutsideGoal => 'fuera de la meta';
 
   @override
   String habitsCount(int count) {

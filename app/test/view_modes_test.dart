@@ -327,4 +327,37 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final view in [HabitsView.compact, HabitsView.wide]) {
+    testWidgets(
+      '${view.name}: junto a las rayitas se ve cuántos días van este mes',
+      (tester) async {
+        await pump(tester, view, size: phone(view));
+        // "No becarias" lleva 13 días y "Abstinencia" 3; los dos sin marcas no muestran nada.
+        expect(find.text('13 este mes'), findsOneWidget);
+        expect(find.text('3 este mes'), findsOneWidget);
+        expect(find.byKey(const ValueKey('month-count')), findsNWidgets(2));
+        expect(find.textContaining('0 este mes'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '${view.name}: el contador del mes no se encima con el nombre ni con el check',
+      (tester) async {
+        await pump(tester, view, size: phone(view));
+        final card = cardOf(tester, 'No becarias');
+        final count = tester.getRect(find.text('13 este mes'));
+        final name = tester.getRect(find.text('No becarias'));
+        final check = tester.getRect(find.byTooltip('Marcar hoy').at(1));
+
+        expect(
+          card.contains(count.topLeft) && card.contains(count.bottomRight),
+          isTrue,
+          reason: 'dentro de la tarjeta',
+        );
+        expect(count.overlaps(name), isFalse, reason: 'no tapa el nombre');
+        expect(count.overlaps(check), isFalse, reason: 'no tapa el check');
+      },
+    );
+  }
 }

@@ -71,7 +71,6 @@ class _HabitDialogState extends State<HabitDialog> {
   late DateTime? _end = _parseDay(widget.initial?.goalEnd);
   late String _onFail = widget.initial?.goalOnFail ?? 'reset';
   String? _goalError;
-  bool _restartFromStreak = false;
 
   static DateTime? _parseDay(String? v) =>
       v == null ? null : DateTime.tryParse(v);
@@ -122,15 +121,11 @@ class _HabitDialogState extends State<HabitDialog> {
       if (n == null || n < 1 || n > 3650) {
         error = l.validationGoalDays;
       } else {
-        // Al editar se conserva el inicio original para no perder el avance. Sin
-        // inicio (meta nueva, o "contar desde mi racha") el servidor la hace empezar
-        // donde empieza la racha actual, para que los días ya cumplidos cuenten.
-        final keepStart = widget.initial?.goalEnd == null
-            ? widget.initial?.goalStart
-            : null;
+        // Con inicio elegido, las rayitas y el avance cuentan desde esa fecha. Sin él
+        // (automático) el servidor la hace empezar donde empieza la racha actual.
         goal = GoalForm(
           days: n,
-          start: _restartFromStreak ? null : keepStart,
+          start: _start == null ? null : formatDay(_start!),
           onFail: _onFail,
         );
       }
@@ -141,21 +136,30 @@ class _HabitDialogState extends State<HabitDialog> {
 
   Future<void> _pickDate({required bool start}) async {
     final now = DateTime.now();
-    final current = (start ? _start : _end) ?? now;
+    final today = DateTime(now.year, now.month, now.day);
+    // El inicio de una meta por días no puede ser futuro: aún no habría nada que contar.
+    final last = (start && !_byDates) ? today : DateTime(2100);
+    var current = (start ? _start : _end) ?? now;
+    if (current.isAfter(last)) current = last;
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+      lastDate: last,
       helpText: context.l10n.pickDate,
     );
     if (picked == null) return;
     setState(() => start ? _start = picked : _end = picked);
   }
 
-  Widget _dateButton(String label, DateTime? value, bool start) {
+  Widget _dateButton(
+    String label,
+    DateTime? value,
+    bool start, {
+    String emptyText = '—',
+  }) {
     final text = value == null
-        ? '—'
+        ? emptyText
         : DateFormat.yMMMd(Localizations.localeOf(context).toString())
               .format(value);
     return Expanded(
@@ -250,26 +254,42 @@ class _HabitDialogState extends State<HabitDialog> {
               ],
             )
           else
-            TextField(
-              controller: _days,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              maxLength: 4,
-              decoration: InputDecoration(
-                labelText: l.goalDaysLabel,
-                counterText: '',
-              ),
-            ),
-          if (!_byDates &&
-              widget.initial?.goalDays != null &&
-              widget.initial?.goalEnd == null)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              dense: true,
-              value: _restartFromStreak,
-              onChanged: (v) => setState(() => _restartFromStreak = v ?? false),
-              title: Text(l.goalRestartFromStreak),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _days,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  maxLength: 4,
+                  decoration: InputDecoration(
+                    labelText: l.goalDaysLabel,
+                    counterText: '',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _dateButton(
+                      l.goalStartLabel,
+                      _start,
+                      true,
+                      emptyText: l.goalStartAuto,
+                    ),
+                    if (_start != null)
+                      IconButton(
+                        tooltip: l.goalStartUseStreak,
+                        icon: const Icon(Icons.restart_alt),
+                        onPressed: () => setState(() => _start = null),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l.goalStartHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
           const SizedBox(height: 12),
           Text(l.goalOnFail, style: Theme.of(context).textTheme.labelMedium),

@@ -437,10 +437,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get googleFailed => 'Couldn\'t sign in with Google.';
 
   @override
-  String get goalRestartFromStreak =>
-      'Count from the start of my current streak';
-
-  @override
   String get account => 'Account';
 
   @override
@@ -475,6 +471,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberSince(String date) {
     return 'Member since $date';
   }
+
+  @override
+  String monthMarks(int count) {
+    return '$count this month';
+  }
+
+  @override
+  String goalMarks(int count) {
+    return '$count in the goal';
+  }
+
+  @override
+  String goalSince(String date) {
+    return 'Goal since $date';
+  }
+
+  @override
+  String get goalStartAuto => 'Start of my streak';
+
+  @override
+  String get goalStartUseStreak => 'Use the start of my streak';
+
+  @override
+  String get goalStartHint =>
+      'If you already have days, pick when you started: marks and progress count from that date.';
+
+  @override
+  String get statusInGoal => 'in the goal';
+
+  @override
+  String get statusOutsideGoal => 'outside the goal';
 
   @override
   String habitsCount(int count) {

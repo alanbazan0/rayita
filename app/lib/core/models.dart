@@ -152,6 +152,9 @@ class GoalProgress {
     required this.status,
     this.end,
     this.daysLeft,
+    this.start,
+    this.marks,
+    this.tally,
   });
 
   final int target;
@@ -160,6 +163,14 @@ class GoalProgress {
   final String status; // 'active' | 'achieved' | 'failed'
   final String? end;
   final int? daysLeft;
+
+  /// Inicio de la meta (AAAA-MM-DD): los días marcados antes no cuentan para ella.
+  final String? start;
+
+  /// Días cumplidos desde el inicio de la meta y sus rayitas. Null con un servidor
+  /// anterior a este dato: entonces se usan las del mes.
+  final int? marks;
+  final Tally? tally;
 
   bool get achieved => status == 'achieved';
   bool get failed => status == 'failed';
@@ -172,6 +183,11 @@ class GoalProgress {
     status: j['status'] as String,
     end: j['end'] as String?,
     daysLeft: j['days_left'] as int?,
+    start: j['start'] as String?,
+    marks: j['marks'] as int?,
+    tally: j['tally'] is Map<String, dynamic>
+        ? Tally.fromJson(j['tally'] as Map<String, dynamic>)
+        : null,
   );
 }
 
@@ -260,6 +276,12 @@ class HabitStats {
 
   /// Días cumplidos por mes, del más reciente al más antiguo (el cuaderno).
   final List<MonthTally> history;
+
+  /// Las rayitas que se muestran en la tarjeta: las de la meta (desde su inicio) si el
+  /// hábito tiene una, y si no las del mes.
+  Tally get cardTally => goal?.tally ?? monthTally;
+  int get cardMarks => goal?.marks ?? monthDone;
+  bool get marksFromGoal => goal?.marks != null;
 
   factory HabitStats.fromJson(Map<String, dynamic> j) {
     final month = j['month'] as Map<String, dynamic>;

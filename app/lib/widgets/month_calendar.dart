@@ -16,6 +16,8 @@ class MonthCalendar extends StatelessWidget {
     required this.color,
     required this.onDayTap,
     this.activeDays = allWeekdays,
+    this.goalStart,
+    this.goalEnd,
   });
 
   /// Cualquier fecha del mes a mostrar.
@@ -26,6 +28,11 @@ class MonthCalendar extends StatelessWidget {
 
   /// Días de la semana (ISO) en que aplica el hábito; los demás se atenúan.
   final List<int> activeDays;
+
+  /// Rango de la meta (AAAA-MM-DD). Un día cumplido fuera de él se ve más suave, para
+  /// distinguirlo de los que cuentan para la meta. Sin meta, todos se ven iguales.
+  final String? goalStart;
+  final String? goalEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -90,8 +97,17 @@ class MonthCalendar extends StatelessWidget {
     final isFuture = key.compareTo(todayKey) > 0;
     final isActive = activeDays.contains(date.weekday);
     final done = status == LogStatus.done;
+    final inGoal =
+        goalStart == null ||
+        (key.compareTo(goalStart!) >= 0 &&
+            (goalEnd == null || key.compareTo(goalEnd!) <= 0));
+    final outside = done && !inGoal;
 
-    final statusText = done ? l.statusDone : l.statusNone;
+    final statusText = !done
+        ? l.statusNone
+        : outside
+        ? '${l.statusDone}, ${l.statusOutsideGoal}'
+        : l.statusDone;
 
     return Semantics(
       button: true,
@@ -122,14 +138,23 @@ class MonthCalendar extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: done ? color : null,
+                  // Dentro de la meta, círculo lleno; fuera de ella, tenue y con borde.
+                  color: done
+                      ? (outside ? color.withValues(alpha: 0.18) : color)
+                      : null,
+                  border: Border.all(
+                    color: outside ? color : Colors.transparent,
+                    width: 2,
+                  ),
                 ),
                 child: Text(
                   '$day',
                   style: TextStyle(
                     fontWeight: isToday ? FontWeight.w900 : FontWeight.w800,
                     fontSize: 14,
-                    color: done
+                    color: outside
+                        ? color
+                        : done
                         ? Colors.white
                         : isFuture || !isActive
                         ? AppColors.muted.withValues(alpha: 0.45)

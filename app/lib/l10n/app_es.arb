@@ -236,7 +236,6 @@
   "googleInviteBody": "Para crear tu cuenta con Google necesitas un código de invitación.",
   "continueLabel": "Continuar",
   "googleFailed": "No se pudo iniciar sesión con Google.",
-  "goalRestartFromStreak": "Contar desde el inicio de mi racha actual",
   "account": "Cuenta",
   "deleteAccount": "Eliminar cuenta",
   "deleteAccountTitle": "¿Eliminar tu cuenta?",
@@ -254,6 +253,28 @@
   "dangerZone": "Zona de peligro",
   "deleteAccountHint": "Elimina tu cuenta y todos tus datos para siempre.",
   "memberSince": "Miembro desde {date}",
+  "monthMarks": "{count} este mes",
+  "goalMarks": "{count} en la meta",
+  "goalSince": "Meta desde el {date}",
+  "goalStartAuto": "Inicio de mi racha",
+  "goalStartUseStreak": "Usar el inicio de mi racha",
+  "goalStartHint": "Si ya llevas días, elige cuándo empezaste: las rayitas y el avance cuentan desde esa fecha.",
+  "statusInGoal": "en la meta",
+  "statusOutsideGoal": "fuera de la meta",
+  "@goalMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "habitsCount": "{count, plural, =0{Sin hábitos} =1{1 hábito} other{{count} hábitos}}",
   "privacyPolicy": "Política de privacidad",
   "termsOfService": "Términos y condiciones",
@@ -275,6 +296,13 @@
     "placeholders": {
       "date": {
         "type": "String"
+      }
+    }
+  },
+  "@monthMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

@@ -1,3 +1,4 @@
+import 'package:calendar_check/core/api.dart' show formatDay;
 import 'package:calendar_check/core/models.dart';
 import 'package:calendar_check/widgets/goal_progress.dart';
 import 'package:calendar_check/widgets/habit_dialog.dart';
@@ -196,21 +197,59 @@ void main() {
       expect(find.text('Elige las fechas de inicio y fin.'), findsOneWidget);
     });
 
-    testWidgets('una meta nueva no ofrece "contar desde mi racha"', (
+    testWidgets(
+      'una meta nueva por días empieza en automático (inicio de la racha)',
+      (tester) async {
+        await _open(tester, (_) {});
+        await tester.ensureVisible(find.byType(Switch));
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+        expect(find.text('Inicio de mi racha'), findsOneWidget);
+        expect(find.byTooltip('Usar el inicio de mi racha'), findsNothing);
+        expect(find.textContaining('elige cuándo empezaste'), findsOneWidget);
+      },
+    );
+
+    testWidgets('se puede elegir la fecha de inicio de una meta por días', (
       tester,
     ) async {
-      await _open(tester, (_) {});
+      HabitFormResult? result;
+      await _open(tester, (r) => result = r);
+      await tester.enterText(find.byType(TextField).first, 'No fumar');
       await tester.ensureVisible(find.byType(Switch));
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Número de días'),
+        '10',
+      );
+
+      await tester.ensureVisible(find.text('Inicio de mi racha'));
+      await tester.tap(find.text('Inicio de mi racha'));
+      await tester.pumpAndSettle();
+      // Acepta la fecha propuesta (hoy), con la etiqueta del botón en el idioma activo.
+      final ok = MaterialLocalizations.of(
+        tester.element(find.byType(AlertDialog).first),
+      ).okButtonLabel;
+      await tester.tap(find.text(ok));
+      await tester.pumpAndSettle();
+
+      // Ya no es automático y aparece el botón para volver a serlo.
+      expect(find.text('Inicio de mi racha'), findsNothing);
+      expect(find.byTooltip('Usar el inicio de mi racha'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Crear'));
+      await tester.tap(find.text('Crear'));
+      await tester.pumpAndSettle();
+      final today = DateTime.now();
       expect(
-        find.text('Contar desde el inicio de mi racha actual'),
-        findsNothing,
+        result!.goal!.start,
+        formatDay(DateTime(today.year, today.month, today.day)),
       );
     });
 
     testWidgets(
-      'al editar una meta por días se puede reiniciar desde la racha',
+      'al editar una meta por días se puede volver al inicio de la racha',
       (tester) async {
         HabitFormResult? result;
         await _open(
@@ -224,10 +263,14 @@ void main() {
             goalOnFail: 'reset',
           ),
         );
-        const label = 'Contar desde el inicio de mi racha actual';
-        await tester.ensureVisible(find.text(label));
-        await tester.tap(find.text(label));
+        // Muestra el inicio guardado y deja volver al automático.
+        expect(find.text('Inicio de mi racha'), findsNothing);
+        await tester.ensureVisible(
+          find.byTooltip('Usar el inicio de mi racha'),
+        );
+        await tester.tap(find.byTooltip('Usar el inicio de mi racha'));
         await tester.pumpAndSettle();
+        expect(find.text('Inicio de mi racha'), findsOneWidget);
         await tester.ensureVisible(find.text('Guardar'));
         await tester.tap(find.text('Guardar'));
         await tester.pumpAndSettle();

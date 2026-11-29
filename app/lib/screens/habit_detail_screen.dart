@@ -154,6 +154,10 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         )
         .value;
     final started = habitStartDate(habit.createdAt, overview?.since);
+    // Con meta, el calendario distingue los días de la meta (desde su inicio) de los
+    // marcados antes, y el encabezado dice desde cuándo es la meta.
+    final goalStart = habit.hasGoal ? habit.goalStart : null;
+    final goalSince = goalStart == null ? null : DateTime.tryParse(goalStart);
     final title = toBeginningOfSentenceCase(
       DateFormat.yMMMM(Localizations.localeOf(context).toString())
           .format(_month),
@@ -241,9 +245,13 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                                       Padding(
                                         padding: const EdgeInsets.only(top: 2),
                                         child: Text(
-                                          l.habitSince(
-                                            _fmtDate(context, started),
-                                          ),
+                                          goalSince != null
+                                              ? l.goalSince(
+                                                  _fmtDate(context, goalSince),
+                                                )
+                                              : l.habitSince(
+                                                  _fmtDate(context, started),
+                                                ),
                                           style: TextStyle(
                                             color: Colors.white.withValues(
                                               alpha: 0.85,
@@ -287,7 +295,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       index: 1,
                       child: _Notebook(
                         history: overview.history,
-                        total: overview.totalDone,
+                        total: overview.goal?.marks ?? overview.totalDone,
                         color: color,
                         now: DateTime.now(),
                         selected: _month,
@@ -342,6 +350,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                               logs: {for (final x in list) x.date: x.status},
                               onDayTap: _onDayTap,
                               activeDays: habit.activeDays,
+                              goalStart: goalStart,
+                              goalEnd: habit.hasGoal ? habit.goalEnd : null,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -352,8 +362,16 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                               _LegendDot(
                                 color: color,
                                 filled: true,
-                                label: l.statusDone,
+                                label: goalStart == null
+                                    ? l.statusDone
+                                    : l.statusInGoal,
                               ),
+                              if (goalStart != null)
+                                _LegendDot(
+                                  color: color,
+                                  filled: false,
+                                  label: l.statusOutsideGoal,
+                                ),
                               _LegendDot(
                                 color: color,
                                 filled: false,

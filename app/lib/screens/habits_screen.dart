@@ -777,6 +777,11 @@ BoxDecoration _cardDecoration(Color color) => BoxDecoration(
   ],
 );
 
+/// "N este mes", o "N en la meta" si las rayitas son las de la meta.
+String _marksLabel(AppLocalizations l, HabitStats stats) => stats.marksFromGoal
+    ? l.goalMarks(stats.cardMarks)
+    : l.monthMarks(stats.cardMarks);
+
 void _openDetail(BuildContext context, Habit habit) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => HabitDetailScreen(habit: habit)),
@@ -940,6 +945,30 @@ class _HabitCard extends ConsumerWidget {
                 ),
               ),
             ),
+            // Cuántos días cumplidos llevan las rayitas (este mes, o desde el inicio de la
+            // meta): aclara que no es la racha. Va en la esquina superior derecha, libre.
+            if ((stats.value?.cardMarks ?? 0) > 0)
+              Positioned(
+                top: 14,
+                left: 14 + badge + 6,
+                right: 30,
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      _marksLabel(l, stats.value!),
+                      key: const ValueKey('month-count'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             InkWell(
               onTap: () => _openDetail(context, habit),
               child: Padding(
@@ -1110,11 +1139,31 @@ class _HabitWideCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 if (stats != null)
-                  TallyMarks(
-                    tally: stats.monthTally,
-                    color: Colors.white,
-                    emptyColor: Colors.white.withValues(alpha: 0.85),
-                    height: 28,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TallyMarks(
+                          tally: stats.cardTally,
+                          color: Colors.white,
+                          emptyColor: Colors.white.withValues(alpha: 0.85),
+                          height: 28,
+                        ),
+                      ),
+                      // Los días de las rayitas (este mes, o desde el inicio de la meta).
+                      if (stats.cardMarks > 0) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          _marksLabel(l, stats),
+                          key: const ValueKey('month-count'),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 if (goal != null) ...[
                   const SizedBox(height: 10),
@@ -1174,7 +1223,7 @@ class _CardProgress extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           TallyMarks(
-            tally: stats.monthTally,
+            tally: stats.cardTally,
             color: Colors.white,
             emptyColor: Colors.white.withValues(alpha: 0.85),
             height: tallyHeight,
@@ -1280,7 +1329,7 @@ class _HabitRow extends ConsumerWidget {
                   ),
                 if (stats != null) ...[
                   const SizedBox(height: 8),
-                  TallyMarks(tally: stats.monthTally, color: color, height: 18),
+                  TallyMarks(tally: stats.cardTally, color: color, height: 18),
                   if (goal != null) ...[
                     const SizedBox(height: 8),
                     ClipRRect(

@@ -122,7 +122,6 @@
   "googleInviteBody": "To create your account with Google you need an invitation code.",
   "continueLabel": "Continue",
   "googleFailed": "Couldn't sign in with Google.",
-  "goalRestartFromStreak": "Count from the start of my current streak",
   "account": "Account",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
@@ -133,6 +132,28 @@
   "dangerZone": "Danger zone",
   "deleteAccountHint": "Permanently delete your account and all your data.",
   "memberSince": "Member since {date}",
+  "monthMarks": "{count} this month",
+  "goalMarks": "{count} in the goal",
+  "goalSince": "Goal since {date}",
+  "goalStartAuto": "Start of my streak",
+  "goalStartUseStreak": "Use the start of my streak",
+  "goalStartHint": "If you already have days, pick when you started: marks and progress count from that date.",
+  "statusInGoal": "in the goal",
+  "statusOutsideGoal": "outside the goal",
+  "@goalMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "habitsCount": "{count, plural, =0{No habits} =1{1 habit} other{{count} habits}}",
   "privacyPolicy": "Privacy policy",
   "termsOfService": "Terms and conditions",
