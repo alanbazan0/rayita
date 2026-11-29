@@ -43,9 +43,10 @@ class _Api extends Api {
   }
 }
 
-Map<String, Object?> _month(DateTime d, int done) => {
+Map<String, Object?> _month(DateTime d, int done, {int? inGoal}) => {
   'month': formatMonth(d),
   'done': done,
+  'in_goal': ?inGoal,
   'tally': {'total': done, 'groups': done ~/ 5, 'remainder': done % 5},
 };
 
@@ -141,6 +142,74 @@ void main() {
                 .compareTo(tester.getTopLeft(find.byWidget(b)).dy),
           );
       expect(rows.map((r) => r.tally.total), [35, 52, 41]);
+    },
+  );
+
+  testWidgets('los días anteriores a la meta salen suaves y hay leyenda', (
+    tester,
+  ) async {
+    await pump(tester, [
+      _month(now, 12, inGoal: 7),
+      _month(ago(1), 20, inGoal: 0),
+    ]);
+    final rows = tester
+        .widgetList<TallyMarks>(find.byType(TallyMarks))
+        .toList();
+    expect(rows.map((r) => r.softMarks), [5, 20]);
+    expect(find.text('en la meta'), findsOneWidget);
+    expect(find.text('fuera de la meta'), findsOneWidget);
+  });
+
+  testWidgets('sin meta (o sin días anteriores) no hay nada suave ni leyenda', (
+    tester,
+  ) async {
+    await pump(tester, [_month(now, 12), _month(ago(1), 20, inGoal: 20)]);
+    final rows = tester
+        .widgetList<TallyMarks>(find.byType(TallyMarks))
+        .toList();
+    expect(rows.map((r) => r.softMarks), [0, 0]);
+    expect(find.text('en la meta'), findsNothing);
+  });
+
+  testWidgets(
+    'la leyenda del cuaderno no se desborda en una pantalla angosta',
+    (tester) async {
+      for (final width in [320.0, 360.0]) {
+        tester.view.physicalSize = Size(width * 2, 3200);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              apiProvider.overrideWithValue(
+                _Api([
+                  _month(now, 12, inGoal: 7),
+                  _month(ago(1), 20, inGoal: 0),
+                ]),
+              ),
+            ],
+            child: testApp(home: const HabitDetailScreen(habit: _habit)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'ancho $width');
+        expect(find.text('fuera de la meta'), findsOneWidget);
+      }
+    },
+  );
+
+  test(
+    'MonthTally: sin in_goal todos cuentan y beforeGoal nunca es negativo',
+    () {
+      final base = {
+        'month': '2026-11',
+        'done': 6,
+        'tally': {'total': 6, 'groups': 1, 'remainder': 1},
+      };
+      expect(MonthTally.fromJson(base).inGoal, 6);
+      expect(MonthTally.fromJson(base).beforeGoal, 0);
+      expect(MonthTally.fromJson({...base, 'in_goal': 4}).beforeGoal, 2);
+      expect(MonthTally.fromJson({...base, 'in_goal': 9}).beforeGoal, 0);
     },
   );
 

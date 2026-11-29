@@ -295,7 +295,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       index: 1,
                       child: _Notebook(
                         history: overview.history,
-                        total: overview.goal?.marks ?? overview.totalDone,
+                        total: overview.totalDone,
                         color: color,
                         now: DateTime.now(),
                         selected: _month,
@@ -611,6 +611,29 @@ class _NotebookState extends State<_Notebook> {
     return list;
   }
 
+  Widget _notebookKey(Color color, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 3,
+        height: 14,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        label,
+        style: const TextStyle(
+          color: _Notebook.ink,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -716,11 +739,31 @@ class _NotebookState extends State<_Notebook> {
                               ? widget.color
                               : widget.color.withValues(alpha: 0.7),
                           emptyColor: _Notebook.ink,
+                          // Los días anteriores a la meta, más suaves.
+                          softMarks: m.beforeGoal,
+                          softColor: widget.color.withValues(alpha: 0.28),
                         ),
                       ),
                     ),
                   ],
                 ),
+              ),
+            ),
+          // Leyenda: solo si hay días anteriores a la meta que distinguir. Si no cabe
+          // en una línea (pantalla angosta), baja a la siguiente.
+          if (all.any((m) => m.beforeGoal > 0))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 4,
+                children: [
+                  _notebookKey(widget.color, l.statusInGoal),
+                  _notebookKey(
+                    widget.color.withValues(alpha: 0.28),
+                    l.statusOutsideGoal,
+                  ),
+                ],
               ),
             ),
           if (canExpand)

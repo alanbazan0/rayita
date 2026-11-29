@@ -236,16 +236,25 @@ class MonthTally {
     required this.month,
     required this.done,
     required this.tally,
-  });
+    int? inGoal,
+  }) : inGoal = inGoal ?? done;
 
   final String month; // AAAA-MM
   final int done;
   final Tally tally;
 
+  /// Cuántos de esos días son de la meta (desde su inicio). Sin meta, o con un servidor
+  /// que no lo informa, son todos.
+  final int inGoal;
+
+  /// Días cumplidos antes de la meta (o fuera de su rango): se dibujan más suaves.
+  int get beforeGoal => (done - inGoal).clamp(0, done);
+
   factory MonthTally.fromJson(Map<String, dynamic> j) => MonthTally(
     month: j['month'] as String,
     done: j['done'] as int,
     tally: Tally.fromJson(j['tally'] as Map<String, dynamic>),
+    inGoal: j['in_goal'] as int?,
   );
 }
 

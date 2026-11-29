@@ -15,10 +15,17 @@ class TallyMarks extends StatelessWidget {
     required this.color,
     this.height = 28,
     this.emptyColor,
+    this.softMarks = 0,
+    this.softColor,
   });
 
   final Tally tally;
   final Color color;
+
+  /// Las primeras [softMarks] rayitas (las más antiguas) se dibujan con [softColor]:
+  /// así se distinguen los días anteriores a una meta de los que cuentan para ella.
+  final int softMarks;
+  final Color? softColor;
 
   /// Alto de cada fila de palitos.
   final double height;
@@ -42,7 +49,13 @@ class TallyMarks extends StatelessWidget {
           final layout = _TallyLayout(tally, height, constraints.maxWidth);
           return CustomPaint(
             size: Size(layout.width, layout.totalHeight),
-            painter: _TallyPainter(tally: tally, color: color, layout: layout),
+            painter: _TallyPainter(
+              tally: tally,
+              color: color,
+              layout: layout,
+              softMarks: softMarks,
+              softColor: softColor,
+            ),
           );
         },
       ),
@@ -80,11 +93,15 @@ class _TallyPainter extends CustomPainter {
     required this.tally,
     required this.color,
     required this.layout,
+    this.softMarks = 0,
+    this.softColor,
   });
 
   final Tally tally;
   final Color color;
   final _TallyLayout layout;
+  final int softMarks;
+  final Color? softColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -95,7 +112,16 @@ class _TallyPainter extends CustomPainter {
       ..strokeWidth = h * 0.09
       ..strokeCap = StrokeCap.round;
 
+    final soft = Paint()
+      ..color = softColor ?? color
+      ..strokeWidth = h * 0.09
+      ..strokeCap = StrokeCap.round;
+
+    // Cada rayita es una marca en orden: las verticales y luego la diagonal del grupo.
+    Paint paintFor(int mark) => mark < softMarks ? soft : stroke;
+
     void drawUnit(int index, int bars, {required bool slashed}) {
+      final firstMark = index * 5;
       final row = index ~/ layout.perRow;
       final col = index % layout.perRow;
       final x0 = col * layout.step + h * 0.05;
@@ -106,14 +132,14 @@ class _TallyPainter extends CustomPainter {
         canvas.drawLine(
           Offset(x, y0 + h * 0.08),
           Offset(x, y0 + h * 0.92),
-          stroke,
+          paintFor(firstMark + i),
         );
       }
       if (slashed) {
         canvas.drawLine(
           Offset(x0 - groupW * 0.05, y0 + h * 0.78),
           Offset(x0 + groupW * 1.05, y0 + h * 0.22),
-          stroke,
+          paintFor(firstMark + 4),
         );
       }
     }
@@ -130,5 +156,7 @@ class _TallyPainter extends CustomPainter {
   bool shouldRepaint(_TallyPainter old) =>
       old.tally.total != tally.total ||
       old.color != color ||
+      old.softMarks != softMarks ||
+      old.softColor != softColor ||
       old.layout.perRow != layout.perRow;
 }

@@ -65,7 +65,7 @@ class _Api extends Api {
       },
       'since': _day(_now, 1),
       'history': [
-        {'month': month, 'done': 3, 'tally': tally(3)},
+        {'month': month, 'done': 5, 'in_goal': 3, 'tally': tally(5)},
       ],
     });
   }
@@ -119,7 +119,7 @@ void main() {
   }
 
   testWidgets(
-    'el detalle dice desde cuándo es la meta y el cuaderno cuenta la meta',
+    'el detalle dice desde cuándo es la meta y el cuaderno muestra todos los días',
     (tester) async {
       tester.view.physicalSize = const Size(800, 2600);
       tester.view.devicePixelRatio = 2;
@@ -137,10 +137,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Meta desde el'), findsOneWidget);
-      // El total del cuaderno es el de la meta (3), no el de todo lo marcado (5).
-      expect(find.text('3'), findsWidgets);
-      expect(find.text('en la meta'), findsOneWidget);
-      expect(find.text('fuera de la meta'), findsOneWidget);
+      // El cuaderno dibuja los 5 días marcados, los 2 anteriores a la meta más suaves.
+      final notebook = tester.widget<TallyMarks>(find.byType(TallyMarks).first);
+      expect(notebook.tally.total, 5);
+      expect(notebook.softMarks, 2);
+      // Leyenda del cuaderno y del calendario: dentro y fuera de la meta.
+      expect(find.text('en la meta'), findsNWidgets(2));
+      expect(find.text('fuera de la meta'), findsNWidgets(2));
     },
   );
 
