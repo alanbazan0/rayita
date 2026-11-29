@@ -50,21 +50,17 @@ Conserva símbolos y mapa de cada versión publicada.
 2. **Crear la app**: nombre *Rayita*, idioma predeterminado, tipo *App*, gratuita.
 3. **Play App Signing**: al subir el primer `.aab` acepta que Google administre la llave final. Tu llave de
    subida solo identifica tus subidas.
-4. **Ficha de la tienda** (español e inglés):
-   - Nombre: `Rayita: Hábitos día a día` / `Rayita: Habit Tracker`.
-   - Descripción breve (80 caracteres): `Registra hábitos y rachas con rayitas, un día a la vez.` /
-     `Track habits and streaks with tally marks, one day at a time.`
-   - Ícono de 512 × 512, gráfico de funciones de 1024 × 500 y al menos 2 capturas de teléfono
-     (hay ejemplos en `docs/screenshots/`).
-5. **Política de privacidad**: `https://rayita.alanbazan.com.mx/privacidad`.
-6. **Seguridad de los datos**: recopila nombre, correo, identificador de usuario y contenido del usuario
-   (hábitos y marcas); se cifra en tránsito (HTTPS); no se comparte con terceros; no hay publicidad.
-7. **Clasificación de contenido**, **público objetivo** (no dirigida a menores de 13) y **anuncios: no**.
-8. **Eliminación de cuenta** (ya implementada): dentro de la app, menú **Cuenta → Eliminar cuenta**
+4. **Ficha de la tienda, política de privacidad, seguridad de los datos, clasificación, público objetivo y
+   anuncios**: todo está escrito, con los textos para copiar, en `docs/PLAY_STORE_LISTING.md`. La app
+   **contiene anuncios** (Google AdMob) y una compra dentro de la app ("Quitar anuncios"), y la ficha debe
+   decirlo: declarar lo contrario hace que Play rechace la versión.
+5. **Gráficos**: ícono y gráfico de funciones en `docs/store/` (se regeneran con
+   `python3 app/tool/make_store_graphics.py`). Las capturas de teléfono se toman de la app real.
+6. **Eliminación de cuenta** (ya implementada): dentro de la app, menú **Cuenta → Eliminar cuenta**
    (se confirma escribiendo el correo). URL pública que Play pide para solicitarla:
    `https://rayita.alanbazan.com.mx/eliminar-cuenta` (en inglés: `/delete-account`). Pégala en
    *Contenido de la app → Seguridad de los datos → Eliminación de datos*.
-9. Probar primero en **prueba interna**, luego **cerrada** y al final **producción**.
+7. Probar primero en **prueba interna**, luego **cerrada** y al final **producción**.
 
 ## 5. Inicio de sesión con Google en la versión publicada
 
