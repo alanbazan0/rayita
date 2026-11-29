@@ -59,7 +59,8 @@ elif [ "$TARGET" = "appbundle" ] && [ "$ADS" = "true" ] && [ "${ALLOW_TEST_ADS:-
   echo "Pasa ADMOB_APP_ID y ADMOB_BANNER_ID, o ALLOW_TEST_ADS=1 si es solo una prueba interna." >&2
   exit 1
 fi
-export ADMOB_APP_ID
+# Solo se exporta si trae valor: una variable vacía dejaba el App ID en blanco y la app se cerraba.
+if [ -n "$ADMOB_APP_ID" ]; then export ADMOB_APP_ID; else unset ADMOB_APP_ID; fi
 
 VERSION="$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr '+' '_')"
 SYMBOLS="build/symbols/$VERSION"

@@ -8,3 +8,10 @@
 # Para que los reportes de fallos conserven número de línea y archivo.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# WorkManager (lo trae el SDK de anuncios) guarda su estado con Room, que busca la clase
+# generada WorkDatabase_Impl por nombre. Si R8 la renombra, la app se cierra al abrir:
+# "Failed to create an instance of androidx.work.impl.WorkDatabase".
+-keep class * extends androidx.room.RoomDatabase
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-dontwarn androidx.room.paging.**

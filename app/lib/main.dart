@@ -9,11 +9,19 @@ import 'core/theme.dart';
 import 'screens/auth_screen.dart';
 import 'screens/habits_screen.dart';
 import 'screens/verify_email_screen.dart';
+import 'widgets/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
-  runApp(const ProviderScope(child: CalendarCheckApp()));
+  // Completo la primera vez tras instalar; rápido en los siguientes arranques.
+  final splash = await loadSplashMode();
+  runApp(
+    ProviderScope(
+      overrides: [splashModeProvider.overrideWithValue(splash)],
+      child: const CalendarCheckApp(),
+    ),
+  );
 }
 
 class CalendarCheckApp extends ConsumerWidget {
@@ -35,28 +43,40 @@ class CalendarCheckApp extends ConsumerWidget {
       ],
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const _Root(),
+      home: const AppRoot(),
     );
   }
 }
 
-class _Root extends ConsumerWidget {
-  const _Root();
+/// Decide qué pantalla ve la persona según su sesión, detrás del arranque animado.
+class AppRoot extends ConsumerWidget {
+  const AppRoot({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-    return auth.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, _) => const AuthScreen(),
+    final (destination, failed, error) = auth.when(
+      loading: () => (null, false, null),
+      // Sin conexión no es "sin sesión": se queda en el arranque con "Reintentar".
+      error: (e, _) => (null, true, e),
       data: (user) {
-        if (user == null) return const AuthScreen();
-        // Sin correo verificado solo se ve la pantalla del código.
-        return user.emailVerified
-            ? const HabitsScreen()
-            : VerifyEmailScreen(user: user);
+        final Widget screen;
+        if (user == null) {
+          screen = const AuthScreen();
+        } else if (user.emailVerified) {
+          // Sin correo verificado solo se ve la pantalla del código.
+          screen = const HabitsScreen();
+        } else {
+          screen = VerifyEmailScreen(user: user);
+        }
+        return (screen, false, null);
       },
+    );
+    return SplashGate(
+      destination: destination,
+      failed: failed,
+      error: error,
+      onRetry: () => ref.invalidate(authProvider),
     );
   }
 }

@@ -42,9 +42,11 @@ android {
         // entorno ADMOB_APP_ID. Sin ella se usa el ID de PRUEBA de Google, que no genera ingresos.
         // tool/build_release.sh se encarga de pasarlo y de impedir publicar con el de prueba.
         val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+        // Un valor en blanco cuenta como "no hay": una variable exportada pero vacía
+        // dejaba el App ID vacío y AdMob cerraba la app al arrancar ("Invalid application ID").
         manifestPlaceholders["admobAppId"] =
-            (project.findProperty("ADMOB_APP_ID") as String?)
-                ?: System.getenv("ADMOB_APP_ID")
+            (project.findProperty("ADMOB_APP_ID") as String?)?.takeIf { it.isNotBlank() }
+                ?: System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }
                 ?: testAdmobAppId
     }
 

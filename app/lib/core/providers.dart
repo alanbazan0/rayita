@@ -68,6 +68,19 @@ class AuthNotifier extends AsyncNotifier<User?> {
     state = AsyncData(user);
   }
 
+  /// Restablece la contraseña con el código del correo y deja la sesión abierta.
+  Future<void> resetPassword(
+    String email,
+    String code,
+    String password,
+    String confirmation,
+  ) async {
+    final user = await ref
+        .read(apiProvider)
+        .resetPassword(email, code, password, confirmation);
+    state = AsyncData(user);
+  }
+
   Future<void> verifyEmail(String code) async {
     final user = await ref.read(apiProvider).verifyEmail(code);
     state = AsyncData(user);
@@ -112,6 +125,9 @@ final appConfigProvider = FutureProvider<AppConfig>((ref) async {
 
 final authProvider = AsyncNotifierProvider<AuthNotifier, User?>(
   AuthNotifier.new,
+  // Sin reintentos automáticos: si no hay conexión, el arranque lo avisa y la persona
+  // decide cuándo reintentar. Con reintentos en silencio el aviso nunca se quedaría.
+  retry: (_, _) => null,
 );
 
 class HabitsNotifier extends AsyncNotifier<List<Habit>> {

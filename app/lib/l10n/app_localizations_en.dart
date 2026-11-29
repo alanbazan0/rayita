@@ -504,6 +504,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusOutsideGoal => 'outside the goal';
 
   @override
+  String get splashTagline => 'Habits, day by day';
+
+  @override
+  String get splashConnecting => 'Connecting…';
+
+  @override
   String habitsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -566,4 +572,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseFailed => 'The purchase couldn\'t be completed.';
+
+  @override
+  String get forgotLink => 'Forgot your password?';
+
+  @override
+  String get forgotTitle => 'Recover your password';
+
+  @override
+  String get forgotSubtitle =>
+      'Enter your account email and we\'ll send you a 6-digit code.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get resetTitle => 'Create a new password';
+
+  @override
+  String resetSubtitle(String email) {
+    return 'We sent a code to $email. Enter it and choose your new password.';
+  }
+
+  @override
+  String get resetCodeLabel => '6-digit code';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get resetButton => 'Change password';
+
+  @override
+  String get changeEmail => 'Use another email';
 }

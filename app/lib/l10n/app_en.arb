@@ -154,6 +154,8 @@
       }
     }
   },
+  "splashTagline": "Habits, day by day",
+  "splashConnecting": "Connecting…",
   "habitsCount": "{count, plural, =0{No habits} =1{1 habit} other{{count} habits}}",
   "privacyPolicy": "Privacy policy",
   "termsOfService": "Terms and conditions",
@@ -170,5 +172,22 @@
   "purchaseDone": "Done, you won't see ads anymore. Thank you!",
   "purchaseRestored": "Purchase restored. Ads are turned off.",
   "purchaseNothingToRestore": "We couldn't find a purchase to restore.",
-  "purchaseFailed": "The purchase couldn't be completed."
+  "purchaseFailed": "The purchase couldn't be completed.",
+  "forgotLink": "Forgot your password?",
+  "forgotTitle": "Recover your password",
+  "forgotSubtitle": "Enter your account email and we'll send you a 6-digit code.",
+  "sendCode": "Send code",
+  "resetTitle": "Create a new password",
+  "resetSubtitle": "We sent a code to {email}. Enter it and choose your new password.",
+  "resetCodeLabel": "6-digit code",
+  "newPassword": "New password",
+  "resetButton": "Change password",
+  "changeEmail": "Use another email",
+  "@resetSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

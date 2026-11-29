@@ -896,6 +896,18 @@ abstract class AppLocalizations {
   /// **'fuera de la meta'**
   String get statusOutsideGoal;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In es, this message translates to:
+  /// **'Hábitos día a día'**
+  String get splashTagline;
+
+  /// No description provided for @splashConnecting.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectando…'**
+  String get splashConnecting;
+
   /// No description provided for @habitsCount.
   ///
   /// In es, this message translates to:
@@ -997,6 +1009,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo completar la compra.'**
   String get purchaseFailed;
+
+  /// No description provided for @forgotLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get forgotLink;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recupera tu contraseña'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el correo de tu cuenta y te enviaremos un código de 6 dígitos.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get sendCode;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una contraseña nueva'**
+  String get resetTitle;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviamos un código a {email}. Escríbelo y elige tu nueva contraseña.'**
+  String resetSubtitle(String email);
+
+  /// No description provided for @resetCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get resetCodeLabel;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get newPassword;
+
+  /// No description provided for @resetButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get resetButton;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar otro correo'**
+  String get changeEmail;
 }
 
 class _AppLocalizationsDelegate

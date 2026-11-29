@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Arranque nativo: solo el color de la marca, sin ícono. La animación la dibuja Flutter
+     (lib/widgets/splash_screen.dart) desde este mismo color, para que el paso no se note. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/ic_launcher_background" />
-    <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@drawable/ic_launcher_foreground" />
-    </item>
 </layer-list>

@@ -275,6 +275,8 @@
       }
     }
   },
+  "splashTagline": "Hábitos día a día",
+  "splashConnecting": "Conectando…",
   "habitsCount": "{count, plural, =0{Sin hábitos} =1{1 hábito} other{{count} hábitos}}",
   "privacyPolicy": "Política de privacidad",
   "termsOfService": "Términos y condiciones",
@@ -310,6 +312,23 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "forgotLink": "¿Olvidaste tu contraseña?",
+  "forgotTitle": "Recupera tu contraseña",
+  "forgotSubtitle": "Escribe el correo de tu cuenta y te enviaremos un código de 6 dígitos.",
+  "sendCode": "Enviar código",
+  "resetTitle": "Crea una contraseña nueva",
+  "resetSubtitle": "Enviamos un código a {email}. Escríbelo y elige tu nueva contraseña.",
+  "resetCodeLabel": "Código de 6 dígitos",
+  "newPassword": "Nueva contraseña",
+  "resetButton": "Cambiar contraseña",
+  "changeEmail": "Usar otro correo",
+  "@resetSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
       }
     }
   }
