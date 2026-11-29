@@ -732,7 +732,9 @@ class _NotebookState extends State<_Notebook> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: TallyMarks(
-                          tally: m.tally,
+                          // La meta cuenta aparte: arranca un grupo nuevo desde 1.
+                          tally: m.beforeGoal > 0 ? m.goalTally : m.tally,
+                          before: m.beforeGoal > 0 ? m.beforeTally : null,
                           // El mes en curso se dibuja más grande y a todo color.
                           height: m.month == nowKey ? 34 : 24,
                           color: m.month == nowKey
@@ -740,7 +742,6 @@ class _NotebookState extends State<_Notebook> {
                               : widget.color.withValues(alpha: 0.7),
                           emptyColor: _Notebook.ink,
                           // Los días anteriores a la meta, más suaves.
-                          softMarks: m.beforeGoal,
                           softColor: widget.color.withValues(alpha: 0.28),
                         ),
                       ),

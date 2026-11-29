@@ -155,7 +155,9 @@ void main() {
     final rows = tester
         .widgetList<TallyMarks>(find.byType(TallyMarks))
         .toList();
-    expect(rows.map((r) => r.softMarks), [5, 20]);
+    // Cada mes separa los días anteriores a la meta de los de la meta.
+    expect(rows.map((r) => r.before?.total), [5, 20]);
+    expect(rows.map((r) => r.tally.total), [7, 0]);
     expect(find.text('en la meta'), findsOneWidget);
     expect(find.text('fuera de la meta'), findsOneWidget);
   });
@@ -167,7 +169,8 @@ void main() {
     final rows = tester
         .widgetList<TallyMarks>(find.byType(TallyMarks))
         .toList();
-    expect(rows.map((r) => r.softMarks), [0, 0]);
+    expect(rows.map((r) => r.before), [null, null]);
+    expect(rows.map((r) => r.tally.total), [12, 20]);
     expect(find.text('en la meta'), findsNothing);
   });
 

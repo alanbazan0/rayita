@@ -223,6 +223,12 @@ class Tally {
   final int groups;
   final int remainder;
 
+  /// Conteo de [n] marcas: grupos de 5 y el resto.
+  factory Tally.fromCount(int n) {
+    final c = n < 0 ? 0 : n;
+    return Tally(total: c, groups: c ~/ 5, remainder: c % 5);
+  }
+
   factory Tally.fromJson(Map<String, dynamic> j) => Tally(
     total: j['total'] as int,
     groups: j['groups'] as int,
@@ -249,6 +255,11 @@ class MonthTally {
 
   /// Días cumplidos antes de la meta (o fuera de su rango): se dibujan más suaves.
   int get beforeGoal => (done - inGoal).clamp(0, done);
+
+  /// Rayitas de la meta y de los días anteriores, contadas por separado: la meta
+  /// arranca un grupo nuevo desde 1.
+  Tally get goalTally => Tally.fromCount(inGoal.clamp(0, done));
+  Tally get beforeTally => Tally.fromCount(beforeGoal);
 
   factory MonthTally.fromJson(Map<String, dynamic> j) => MonthTally(
     month: j['month'] as String,

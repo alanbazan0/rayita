@@ -137,10 +137,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Meta desde el'), findsOneWidget);
-      // El cuaderno dibuja los 5 días marcados, los 2 anteriores a la meta más suaves.
+      // El cuaderno cuenta aparte: 2 días anteriores a la meta (suaves) y los 3 de la
+      // meta, que arrancan su propio conteo desde 1.
       final notebook = tester.widget<TallyMarks>(find.byType(TallyMarks).first);
-      expect(notebook.tally.total, 5);
-      expect(notebook.softMarks, 2);
+      expect(notebook.before!.total, 2);
+      expect(notebook.tally.total, 3);
       // Leyenda del cuaderno y del calendario: dentro y fuera de la meta.
       expect(find.text('en la meta'), findsNWidgets(2));
       expect(find.text('fuera de la meta'), findsNWidgets(2));
