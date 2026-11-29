@@ -148,6 +148,47 @@ void main() {
     },
   );
 
+  Future<_Api> pumpDetail(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final api = _Api();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          apiProvider.overrideWithValue(api),
+          adsEnabledProvider.overrideWithValue(false),
+        ],
+        child: testApp(home: HabitDetailScreen(habit: api.habit)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return api;
+  }
+
+  testWidgets('la meta va arriba del cuaderno y este arriba del calendario', (
+    tester,
+  ) async {
+    await pumpDetail(tester);
+    final goal = tester.getTopLeft(find.text('Meta')).dy;
+    final notebook = tester.getTopLeft(find.text('CUADERNO')).dy;
+    final calendar = tester.getTopLeft(find.byTooltip('Mes anterior')).dy;
+    expect(goal, lessThan(notebook));
+    expect(notebook, lessThan(calendar));
+    // El avance de la meta se ve en esa tarjeta.
+    expect(find.textContaining('/ 10 días'), findsOneWidget);
+  });
+
+  testWidgets('la tarjeta de la meta no desaparece al ver otro mes', (
+    tester,
+  ) async {
+    await pumpDetail(tester);
+    await tester.tap(find.byTooltip('Mes anterior'));
+    await tester.pumpAndSettle();
+    expect(find.text('Meta'), findsOneWidget);
+    expect(find.text('CUADERNO'), findsOneWidget);
+  });
+
   group('MonthCalendar', () {
     final month = DateTime(2020, 2, 10); // mes pasado: ningún día es futuro
     const logs = {

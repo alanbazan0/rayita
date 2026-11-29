@@ -290,9 +290,52 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  if (overview != null) ...[
+                  // La meta va arriba: da contexto al cuaderno y al calendario.
+                  if (overview != null && overview.goal != null) ...[
                     FadeSlideIn(
                       index: 1,
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.goalTitle,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 10),
+                            if (habit.goalStart != null) ...[
+                              Text(
+                                habit.goalEnd == null
+                                    ? l.goalPeriodFrom(
+                                        _fmtDay(context, habit.goalStart!),
+                                      )
+                                    : l.goalPeriodRange(
+                                        _fmtDay(context, habit.goalStart!),
+                                        _fmtDay(context, habit.goalEnd!),
+                                      ),
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                            ],
+                            GoalProgressBar(
+                              goal: overview.goal!,
+                              color: color,
+                              showDaysLeft: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  if (overview != null) ...[
+                    FadeSlideIn(
+                      index: 2,
                       child: _Notebook(
                         history: overview.history,
                         total: overview.totalDone,
@@ -305,7 +348,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                     const SizedBox(height: 18),
                   ],
                   FadeSlideIn(
-                    index: 2,
+                    index: 3,
                     child: AppCard(
                       child: Column(
                         children: [
@@ -392,65 +435,6 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  stats.when(
-                    loading: () => const SizedBox.shrink(),
-                    error: (e, _) => Text(errorMessage(e, context.l10n)),
-                    data: (s) => Column(
-                      children: [
-                        if (s.goal != null) ...[
-                          FadeSlideIn(
-                            index: 3,
-                            child: AppCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l.goalTitle,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  if (habit.goalStart != null) ...[
-                                    Text(
-                                      habit.goalEnd == null
-                                          ? l.goalPeriodFrom(
-                                              _fmtDay(
-                                                context,
-                                                habit.goalStart!,
-                                              ),
-                                            )
-                                          : l.goalPeriodRange(
-                                              _fmtDay(
-                                                context,
-                                                habit.goalStart!,
-                                              ),
-                                              _fmtDay(context, habit.goalEnd!),
-                                            ),
-                                      style: const TextStyle(
-                                        color: AppColors.muted,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                  GoalProgressBar(
-                                    goal: s.goal!,
-                                    color: color,
-                                    showDaysLeft: true,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                      ],
                     ),
                   ),
                 ],

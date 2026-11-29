@@ -201,6 +201,14 @@ void main() {
     },
   );
 
+  testWidgets('un hábito sin meta no muestra la tarjeta de la meta', (
+    tester,
+  ) async {
+    await pump(tester, [_month(now, 12)]);
+    expect(find.text('Meta'), findsNothing);
+    expect(find.text('CUADERNO'), findsOneWidget);
+  });
+
   test(
     'MonthTally: sin in_goal todos cuentan y beforeGoal nunca es negativo',
     () {
