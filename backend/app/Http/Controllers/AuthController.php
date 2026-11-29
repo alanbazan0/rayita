@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\EmailVerificationService;
 use App\Services\GoogleIdTokenVerifier;
 use App\Services\InviteCode;
+use App\Services\WelcomeMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -96,12 +97,19 @@ class AuthController extends Controller
             $created = true;
         }
 
+        $wasVerified = $user->email_verified_at !== null;
+
         $user->forceFill([
             'google_id' => $user->google_id ?: $claims['sub'],
             'email_verified_at' => $user->email_verified_at ?? now(),
             // La foto de Google puede cambiar: se refresca en cada inicio de sesión.
             'avatar_url' => $this->avatarFrom($claims['picture'] ?? null) ?? $user->avatar_url,
         ])->save();
+
+        // Cuenta nueva (o que Google acaba de verificar): bienvenida. Entrar de nuevo no repite el correo.
+        if ($created || ! $wasVerified) {
+            WelcomeMailer::send($user);
+        }
 
         return response()->json([
             'user' => $user,

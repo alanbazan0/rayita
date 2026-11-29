@@ -2,12 +2,10 @@
 
 namespace App\Mail;
 
-use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /** Correo con el código de 6 dígitos para verificar la cuenta. */
-class VerificationCodeMail extends Mailable
+class VerificationCodeMail extends BrandedMail
 {
     public function __construct(
         public readonly string $code,
@@ -20,24 +18,13 @@ class VerificationCodeMail extends Mailable
         return new Envelope(subject: __('Tu código de verificación de Rayita'));
     }
 
-    public function content(): Content
+    protected function template(): string
     {
-        $name = e($this->userName);
-        $code = e($this->code);
-        $hello = e(__('Hola :name,', ['name' => $this->userName]));
-        $intro = e(__('Usa este código para verificar tu correo en Rayita:'));
-        $expires = e(__('El código vence en :minutes minutos. Si no creaste una cuenta, ignora este mensaje.', ['minutes' => $this->minutes]));
+        return 'verification';
+    }
 
-        $html = <<<HTML
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#17262A">
-  <h2 style="color:#5C5EDD;margin:0 0 16px">Rayita</h2>
-  <p>{$hello}</p>
-  <p>{$intro}</p>
-  <p style="font-size:34px;font-weight:700;letter-spacing:8px;background:#F2F3F8;border-radius:12px;padding:16px;text-align:center">{$code}</p>
-  <p style="color:#6B7A8F;font-size:13px">{$expires}</p>
-</div>
-HTML;
-
-        return new Content(htmlString: $html);
+    protected function data(): array
+    {
+        return ['code' => $this->code, 'userName' => $this->userName, 'minutes' => $this->minutes];
     }
 }

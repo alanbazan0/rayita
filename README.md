@@ -152,6 +152,7 @@ y un correo verificado.
 | POST | `/register`, `/login` | Crear cuenta (con `invite_code` si se exige) e iniciar sesión (devuelve el token) |
 | GET / POST | `/me`, `/logout` | Usuario actual y cerrar sesión |
 | POST | `/email/verify`, `/email/resend` | Verificar el correo con el código / reenviarlo |
+| POST | `/password/forgot`, `/password/reset` | Recuperar contraseña: envía un código de 6 dígitos por correo / lo canjea por una contraseña nueva (público; cierra las demás sesiones). Opcional: `SUPPORT_EMAIL`, `WEB_URL` para los correos |
 | 🔒 | `/habits` (`apiResource`) | Listar, crear, ver, editar y borrar hábitos |
 | 🔒 GET | `/habits/{id}/stats` | Rachas, palitos y avance de la meta |
 | 🔒 GET | `/logs?month=AAAA-MM` | Marcas del mes |

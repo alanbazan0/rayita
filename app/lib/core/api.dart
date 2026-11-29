@@ -106,6 +106,29 @@ class Api {
       'invite_code': inviteCode.trim(),
   });
 
+  /// Pide el código para restablecer la contraseña. El servidor responde igual
+  /// exista o no el correo; devuelve los segundos hasta poder reenviar.
+  Future<int> forgotPassword(String email) async {
+    final res = await dio.post('/password/forgot', data: {'email': email});
+    final data = res.data;
+    return data is Map && data['retry_after'] is int
+        ? data['retry_after'] as int
+        : 60;
+  }
+
+  /// Cambia la contraseña con el código; el servidor devuelve una sesión nueva.
+  Future<User> resetPassword(
+    String email,
+    String code,
+    String password,
+    String passwordConfirmation,
+  ) => _authenticate('/password/reset', {
+    'email': email,
+    'code': code,
+    'password': password,
+    'password_confirmation': passwordConfirmation,
+  });
+
   /// Ajustes públicos del servidor: invitación y client IDs de Google.
   Future<AppConfig> fetchConfig() async {
     final res = await dio.get('/config');

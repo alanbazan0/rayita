@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'forgot_password_screen.dart';
 import '../core/api.dart';
 import '../core/locale.dart';
 import '../core/models.dart';
@@ -364,6 +365,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   Text(
                     _error!,
                     style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ],
+                if (!_registering) ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ForgotPasswordScreen(
+                                  initialEmail: _email.text.trim(),
+                                ),
+                              ),
+                            ),
+                      child: Text(l.forgotLink),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 22),

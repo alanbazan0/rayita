@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Datos que salen en los correos: dirección de ayuda y sitio donde está el logo.
+    */
+    'support_email' => env('SUPPORT_EMAIL', 'support@alanbazan.com.mx'),
+
+    'web_url' => env('WEB_URL', 'https://rayita.alanbazan.com.mx'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

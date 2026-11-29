@@ -6,6 +6,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HabitController;
 use App\Http\Controllers\HabitLogController;
 use App\Http\Controllers\HabitStatsController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Middleware\EnsureEmailVerified;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,10 @@ Route::get('/config', [ConfigController::class, 'show'])->middleware('throttle:6
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/google', [AuthController::class, 'google'])->middleware('throttle:10,1');
+
+// Restablecer la contraseña con un código por correo (no requiere sesión).
+Route::post('/password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);

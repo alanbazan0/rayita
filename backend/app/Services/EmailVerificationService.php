@@ -83,6 +83,9 @@ class EmailVerificationService
             'email_verification_attempts' => 0,
         ])->save();
 
+        // Cuenta nueva y verificada: se le da la bienvenida (una sola vez).
+        WelcomeMailer::send($user);
+
         return self::OK;
     }
 }

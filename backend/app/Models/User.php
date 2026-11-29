@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'google_id', 'email_verification_code', 'email_verification_expires_at', 'email_verification_attempts', 'email_verification_sent_at'])]
+#[Hidden(['password', 'remember_token', 'google_id', 'email_verification_code', 'email_verification_expires_at', 'email_verification_attempts', 'email_verification_sent_at', 'password_reset_code', 'password_reset_expires_at', 'password_reset_attempts', 'password_reset_sent_at'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -58,6 +58,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'email_verification_expires_at' => 'datetime',
             'email_verification_sent_at' => 'datetime',
+            'password_reset_expires_at' => 'datetime',
+            'password_reset_sent_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
