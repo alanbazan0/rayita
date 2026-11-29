@@ -44,8 +44,18 @@ class HabitStatsController extends Controller
         // registrar días atrás). Las marcas "parcial" antiguas ya no cuentan.
         $first = $habit->logs()->done()->min('date');
 
-        // Cuaderno de rayitas: los días cumplidos agrupados por mes, del más reciente al más antiguo.
+        $goal = $this->goals->evaluate($habit, $doneDates, $today);
+        if ($goal !== null) {
+            $goal['tally'] = $this->tally->fromCount($goal['marks']);
+        }
+
+        // Cuaderno de rayitas: los días cumplidos agrupados por mes, del más reciente al más
+        // antiguo. Con meta, solo cuentan los de la meta (desde su inicio): así coincide con
+        // las rayitas de la tarjeta; los días anteriores siguen marcados en el calendario.
         $history = $doneDates
+            ->filter(fn ($date) => $goal === null
+                || ($date >= $goal['start'] && ($goal['end'] === null || $date <= $goal['end'])
+                    && $this->streaks->isActive($date, $habit->activeDays())))
             ->groupBy(fn ($date) => substr($date, 0, 7))
             ->map(fn ($dates, $monthKey) => [
                 'month' => (string) $monthKey,
@@ -64,7 +74,7 @@ class HabitStatsController extends Controller
             'habit_id' => $habit->id,
             'current_streak' => $streak['current'],
             'longest_streak' => $streak['longest'],
-            'goal' => $this->goals->evaluate($habit, $doneDates, $today),
+            'goal' => $goal,
             'since' => $first ? substr((string) $first, 0, 10) : null,
             'history' => $history,
             'month' => [

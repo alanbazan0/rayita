@@ -110,4 +110,50 @@ class GoalCalculatorTest extends TestCase
         $r = $this->calc($habit, ['2026-11-23', '2026-11-28'], '2026-11-29');
         $this->assertSame(1, $r['progress']);
     }
+
+    public function test_las_rayitas_de_la_meta_cuentan_solo_desde_su_inicio(): void
+    {
+        // Se marcó desde el 20, pero la meta empezó el 23.
+        $dates = ['2026-11-20', '2026-11-21', '2026-11-23', '2026-11-24', '2026-11-25'];
+        $r = $this->calc($this->habit(10, '2026-11-23'), $dates, '2026-11-25');
+
+        $this->assertSame(3, $r['marks']);
+        $this->assertSame('2026-11-23', $r['start']);
+        $this->assertSame(3, $r['progress']);
+    }
+
+    public function test_las_rayitas_cuentan_aunque_haya_huecos_en_modo_reiniciar(): void
+    {
+        // El 24 falló: la racha se reinicia, pero las rayitas de la meta siguen siendo 3.
+        $dates = ['2026-11-23', '2026-11-25', '2026-11-26'];
+        $r = $this->calc($this->habit(10, '2026-11-23'), $dates, '2026-11-26');
+
+        $this->assertSame(3, $r['marks']);
+        $this->assertSame(2, $r['progress']);
+    }
+
+    public function test_una_meta_por_fechas_no_cuenta_dias_despues_de_su_fin(): void
+    {
+        $dates = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'];
+        $r = $this->calc($this->habit(3, '2026-11-23', '2026-11-25'), $dates, '2026-11-26');
+
+        $this->assertSame(3, $r['marks']);
+    }
+
+    public function test_sin_dias_marcados_las_rayitas_son_cero(): void
+    {
+        $r = $this->calc($this->habit(10, '2026-11-23'), [], '2026-11-25');
+
+        $this->assertSame(0, $r['marks']);
+    }
+
+    public function test_los_dias_no_activos_no_suman_rayitas(): void
+    {
+        $habit = $this->habit(10, '2026-11-23');
+        $habit->active_days = [1, 2, 3, 4, 5]; // lunes a viernes
+        // 2026-11-28 es sábado.
+        $r = $this->calc($habit, ['2026-11-23', '2026-11-27', '2026-11-28'], '2026-11-28');
+
+        $this->assertSame(2, $r['marks']);
+    }
 }

@@ -121,4 +121,69 @@ class HabitStatsTest extends TestCase
             ->assertJsonPath('current_streak', 3)
             ->assertJsonPath('longest_streak', 3);
     }
+
+    private function withGoal(string $start, ?string $end = null): void
+    {
+        $this->habit->forceFill([
+            'goal_days' => 10,
+            'goal_start' => $start,
+            'goal_end' => $end,
+            'goal_on_fail' => 'reset',
+        ])->save();
+    }
+
+    public function test_la_meta_devuelve_sus_rayitas_desde_el_inicio(): void
+    {
+        $this->withGoal('2026-11-23');
+        foreach (['2026-11-20', '2026-11-21', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'] as $d) {
+            $this->mark($d);
+        }
+
+        $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-27")
+            ->assertOk()
+            ->assertJsonPath('goal.start', '2026-11-23')
+            ->assertJsonPath('goal.marks', 5)
+            ->assertJsonPath('goal.tally', ['total' => 5, 'groups' => 1, 'remainder' => 0])
+            // Los días anteriores siguen contando en lo demás del hábito.
+            ->assertJsonPath('total.done', 7);
+    }
+
+    public function test_el_cuaderno_con_meta_cuenta_solo_la_meta(): void
+    {
+        $this->withGoal('2026-11-23');
+        foreach (['2026-10-30', '2026-11-20', '2026-11-23', '2026-11-24'] as $d) {
+            $this->mark($d);
+        }
+
+        $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-24")
+            ->assertOk()
+            ->assertJsonCount(1, 'history')
+            ->assertJsonPath('history.0.month', '2026-11')
+            ->assertJsonPath('history.0.done', 2);
+    }
+
+    public function test_el_cuaderno_sin_meta_cuenta_todo(): void
+    {
+        foreach (['2026-10-30', '2026-11-20', '2026-11-23'] as $d) {
+            $this->mark($d);
+        }
+
+        $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-24")
+            ->assertOk()
+            ->assertJsonCount(2, 'history')
+            ->assertJsonMissingPath('goal.marks');
+    }
+
+    public function test_una_meta_por_fechas_corta_el_cuaderno_en_su_fin(): void
+    {
+        $this->withGoal('2026-11-23', '2026-11-24');
+        foreach (['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25'] as $d) {
+            $this->mark($d);
+        }
+
+        $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-25")
+            ->assertOk()
+            ->assertJsonPath('goal.marks', 2)
+            ->assertJsonPath('history.0.done', 2);
+    }
 }

@@ -68,6 +68,9 @@ class GoalCalculator
         return [
             'target' => $target,
             'progress' => $progress,
+            // Días cumplidos desde el inicio de la meta (hasta su fin, si lo tiene): son las
+            // rayitas de la meta. No es la racha: aquí cuentan aunque haya huecos.
+            'marks' => count(array_unique($inWindow)),
             'on_fail' => $onFail,
             'start' => $start,
             'end' => $end,
