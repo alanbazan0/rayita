@@ -49,17 +49,20 @@ class HabitStatsController extends Controller
             $goal['tally'] = $this->tally->fromCount($goal['marks']);
         }
 
-        // Cuaderno de rayitas: los días cumplidos agrupados por mes, del más reciente al más
-        // antiguo. Con meta, solo cuentan los de la meta (desde su inicio): así coincide con
-        // las rayitas de la tarjeta; los días anteriores siguen marcados en el calendario.
+        // Cuaderno de rayitas: todos los días cumplidos agrupados por mes, del más reciente al
+        // más antiguo. Con meta, cada mes dice también cuántos son de la meta (desde su
+        // inicio): los demás son anteriores y la app los dibuja más suaves.
+        $active = $habit->activeDays();
+        $inGoal = fn (string $date): bool => $goal === null
+            || ($date >= $goal['start'] && ($goal['end'] === null || $date <= $goal['end'])
+                && $this->streaks->isActive($date, $active));
+
         $history = $doneDates
-            ->filter(fn ($date) => $goal === null
-                || ($date >= $goal['start'] && ($goal['end'] === null || $date <= $goal['end'])
-                    && $this->streaks->isActive($date, $habit->activeDays())))
             ->groupBy(fn ($date) => substr($date, 0, 7))
             ->map(fn ($dates, $monthKey) => [
                 'month' => (string) $monthKey,
                 'done' => $dates->count(),
+                'in_goal' => $dates->filter($inGoal)->count(),
                 'tally' => $this->tally->fromCount($dates->count()),
             ])
             ->sortKeysDesc()

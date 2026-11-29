@@ -148,7 +148,7 @@ class HabitStatsTest extends TestCase
             ->assertJsonPath('total.done', 7);
     }
 
-    public function test_el_cuaderno_con_meta_cuenta_solo_la_meta(): void
+    public function test_el_cuaderno_con_meta_cuenta_todos_los_dias_y_marca_los_de_la_meta(): void
     {
         $this->withGoal('2026-11-23');
         foreach (['2026-10-30', '2026-11-20', '2026-11-23', '2026-11-24'] as $d) {
@@ -157,9 +157,15 @@ class HabitStatsTest extends TestCase
 
         $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-24")
             ->assertOk()
-            ->assertJsonCount(1, 'history')
+            ->assertJsonCount(2, 'history')
             ->assertJsonPath('history.0.month', '2026-11')
-            ->assertJsonPath('history.0.done', 2);
+            ->assertJsonPath('history.0.done', 3)
+            ->assertJsonPath('history.0.in_goal', 2)
+            ->assertJsonPath('history.1.month', '2026-10')
+            ->assertJsonPath('history.1.done', 1)
+            ->assertJsonPath('history.1.in_goal', 0)
+            // La tarjeta sigue contando solo la meta.
+            ->assertJsonPath('goal.marks', 2);
     }
 
     public function test_el_cuaderno_sin_meta_cuenta_todo(): void
@@ -171,6 +177,9 @@ class HabitStatsTest extends TestCase
         $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-24")
             ->assertOk()
             ->assertJsonCount(2, 'history')
+            // Sin meta todo cuenta: no hay días "anteriores".
+            ->assertJsonPath('history.0.in_goal', 2)
+            ->assertJsonPath('history.1.in_goal', 1)
             ->assertJsonMissingPath('goal.marks');
     }
 
@@ -184,6 +193,8 @@ class HabitStatsTest extends TestCase
         $this->getJson("/api/habits/{$this->habit->id}/stats?today=2026-11-25")
             ->assertOk()
             ->assertJsonPath('goal.marks', 2)
-            ->assertJsonPath('history.0.done', 2);
+            // La meta termina el 24: el 22 es anterior y el 25 posterior, ambos fuera.
+            ->assertJsonPath('history.0.done', 4)
+            ->assertJsonPath('history.0.in_goal', 2);
     }
 }
