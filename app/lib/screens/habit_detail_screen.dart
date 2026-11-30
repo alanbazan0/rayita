@@ -199,13 +199,13 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   FadeSlideIn(
                     child: Container(
-                      padding: const EdgeInsets.all(22),
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
                       decoration: BoxDecoration(
                         gradient: habitGradient(color),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
                             color: color.withValues(alpha: 0.35),
@@ -223,7 +223,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                                 icon: habit.icon,
                                 color: color,
                                 label: habit.name,
-                                radius: 26,
+                                radius: 20,
                                 inverted: true,
                               ),
                               const SizedBox(width: 14),
@@ -266,7 +266,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 10),
                           Row(
                             children: [
                               Expanded(
@@ -289,7 +289,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                   // La meta va arriba: da contexto al cuaderno y al calendario.
                   if (overview != null && overview.goal != null) ...[
                     FadeSlideIn(
@@ -471,7 +471,8 @@ class _HeroStat extends StatelessWidget {
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w800,
-            fontSize: 30,
+            fontSize: 22,
+            height: 1.15,
           ),
         ),
         Text(
