@@ -606,4 +606,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeEmail => 'Usar otro correo';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
 }

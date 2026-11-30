@@ -143,4 +143,21 @@ void main() {
       'password1',
     ]);
   });
+
+  testWidgets('el ícono muestra y oculta la contraseña nueva', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle();
+    bool obscured(int i) =>
+        tester.widget<TextField>(find.byType(TextField).at(i)).obscureText;
+    expect(obscured(1), isTrue);
+    expect(obscured(2), isTrue);
+    await tester.tap(find.byTooltip('Mostrar contraseña'));
+    await tester.pumpAndSettle();
+    expect(obscured(1), isFalse);
+    expect(obscured(2), isFalse);
+    await tester.tap(find.byTooltip('Ocultar contraseña'));
+    await tester.pumpAndSettle();
+    expect(obscured(1), isTrue);
+  });
 }

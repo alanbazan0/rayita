@@ -30,6 +30,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   int _cooldown = 0;
   bool _codeStep = false;
   bool _busy = false;
+  bool _showPassword = false;
   String? _error;
 
   @override
@@ -196,17 +197,29 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: _password,
-                      obscureText: true,
+                      obscureText: !_showPassword,
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         labelText: l.newPassword,
                         prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: _showPassword
+                              ? l.hidePassword
+                              : l.showPassword,
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                          onPressed: () =>
+                              setState(() => _showPassword = !_showPassword),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _confirm,
-                      obscureText: true,
+                      obscureText: !_showPassword,
                       decoration: InputDecoration(
                         labelText: l.confirmPassword,
                         prefixIcon: const Icon(Icons.lock_reset),
