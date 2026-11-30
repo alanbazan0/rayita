@@ -107,3 +107,42 @@ class PlainLanguageButton extends StatelessWidget {
     );
   }
 }
+
+/// Aviso destacado para revisar la carpeta de spam cuando se espera un correo.
+class SpamHint extends StatelessWidget {
+  const SpamHint({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    const navy = WelcomeColors.navy;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF4E4),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE9DDC2)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.mark_email_unread_outlined,
+            color: navy.withValues(alpha: 0.7),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: navy.withValues(alpha: 0.8),
+                fontSize: 13.5,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

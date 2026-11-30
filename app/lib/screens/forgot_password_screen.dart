@@ -172,6 +172,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       onSubmitted: (_) => _sendCode(),
                     )
                   else ...[
+                    SpamHint(text: l.checkSpam),
+                    const SizedBox(height: 16),
                     TextField(
                       controller: _code,
                       autofocus: true,
@@ -220,6 +222,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
                   ],
+                  if (!_codeStep) ...[
+                    const SizedBox(height: 16),
+                    SpamHint(text: l.checkSpam),
+                  ],
                   const SizedBox(height: 20),
                   NavyButton(
                     label: _codeStep ? l.resetButton : l.sendCode,
@@ -248,14 +254,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             }),
                       style: TextButton.styleFrom(foregroundColor: navy),
                       child: Text(l.changeEmail),
-                    ),
-                    Text(
-                      l.checkSpam,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: navy.withValues(alpha: 0.6),
-                        fontSize: 13,
-                      ),
                     ),
                   ],
                 ],

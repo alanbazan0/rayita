@@ -203,14 +203,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Text(
-                    l.checkSpam,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: navy.withValues(alpha: 0.6),
-                      fontSize: 13,
-                    ),
-                  ),
+                  SpamHint(text: l.checkSpam),
                   const SizedBox(height: 16),
                   Center(
                     child: InkWell(
