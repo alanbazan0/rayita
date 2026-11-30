@@ -60,11 +60,17 @@ Play Console → *Configuración → Pruebas de licencia*.
 
 ## Correo de los códigos de verificación
 
-Por defecto se envía con el `sendmail` del servidor desde `support@alanbazan.com.mx`
-(`MAIL_FROM_ADDRESS`, en el `env:` de `deploy-api.yml`). No necesita contraseña. Para que los
-mensajes no caigan en spam, en cPanel → **Email Deliverability** deja el dominio con SPF y DKIM
-válidos. Si luego creas una cuenta propia, carga los secretos `MAIL_HOST`, `MAIL_PORT`,
-`MAIL_USERNAME` y `MAIL_PASSWORD` y el despliegue cambia solo a SMTP.
+En producción se envía por **SMTP** autenticado con el buzón `support@alanbazan.com.mx`
+(el mismo que usa Servixia), que es lo que hace que Outlook/Hotmail acepten los mensajes: el
+`sendmail` sin autenticar del hosting compartido no llegaba. Secretos de GitHub:
+`MAIL_HOST` (`mail.alanbazan.com.mx`), `MAIL_PORT` (`465`), `MAIL_USERNAME`
+(`support@alanbazan.com.mx`) y `MAIL_PASSWORD` (la contraseña del buzón; evita apóstrofos).
+Si cambias la contraseña en cPanel, actualízala también en Servixia y en este secreto, y vuelve a
+desplegar la API. Sin `MAIL_HOST` el despliegue cae a `sendmail`.
+
+Para comprobar el envío sin tocar cuentas: *Actions → Operación del servidor → `mail-test`*
+(correo de prueba con el mailer de producción) y `logs` (errores de envío del servidor). En cPanel →
+**Email Deliverability** deja el dominio con SPF y DKIM válidos.
 
 ## Primer despliegue
 
