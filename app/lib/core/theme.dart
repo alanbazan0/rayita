@@ -76,7 +76,16 @@ ThemeData buildAppTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      backgroundColor: AppColors.ink,
+      elevation: 6,
+      insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      contentTextStyle: GoogleFonts.nunito(
+        color: Colors.white,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
   );
 }

@@ -14,6 +14,7 @@ import '../widgets/habit_dialog.dart';
 import '../widgets/month_calendar.dart';
 import '../widgets/tally_marks.dart';
 import '../widgets/ui.dart';
+import '../widgets/toast.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habit});
@@ -52,9 +53,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
           );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage(e, context.l10n))));
+        ScaffoldMessenger.of(context)
+            .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
       }
     }
   }
@@ -69,9 +69,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     // Un día inactivo no se puede marcar; si ya tenía marca, solo se quita.
     if (!habit.isActiveOn(day)) {
       if (current == null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.inactiveDayHint)));
+        ScaffoldMessenger.of(context).toast(context.l10n.inactiveDayHint);
         return;
       }
       try {
@@ -79,9 +77,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         await refreshHabitMarks(ref, widget.habit.id, day: day);
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(errorMessage(e, context.l10n))),
-          );
+          ScaffoldMessenger.of(context)
+              .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
         }
       }
       return;
@@ -96,9 +93,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       await refreshHabitMarks(ref, widget.habit.id, day: day);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage(e, context.l10n))));
+        ScaffoldMessenger.of(context)
+            .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
       }
     }
   }
@@ -128,9 +124,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage(e, context.l10n))));
+        ScaffoldMessenger.of(context)
+            .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
       }
     }
   }

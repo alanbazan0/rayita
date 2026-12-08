@@ -12,6 +12,7 @@ import '../widgets/auth_widgets.dart';
 import '../widgets/google_login_section.dart';
 import '../widgets/welcome_scene.dart';
 import '../widgets/ui.dart';
+import '../widgets/toast.dart';
 
 /// Texto del error de Google. Si viene del plugin (PlatformException) se agrega
 /// el código, porque es lo que permite saber qué falta en Google Cloud
@@ -122,11 +123,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   void _googleError(Object e) {
     if (!mounted) return;
     final l = context.l10n;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        duration: const Duration(seconds: 8),
-        content: Text(googleErrorText(e, l)),
-      ),
+    ScaffoldMessenger.of(context).toast(
+      googleErrorText(e, l),
+      kind: ToastKind.error,
+      duration: const Duration(seconds: 8),
     );
   }
 

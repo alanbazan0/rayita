@@ -11,6 +11,7 @@ import '../core/models.dart';
 import '../core/providers.dart';
 import '../core/theme.dart';
 import '../widgets/ui.dart';
+import '../widgets/toast.dart';
 
 /// Perfil de la cuenta: avatar, nombre y correo, enlaces legales, cerrar sesión
 /// y, al final, la eliminación de la cuenta.
@@ -24,9 +25,9 @@ class AccountScreen extends ConsumerWidget {
     final message = context.l10n.couldNotOpenLink;
     try {
       final ok = await ref.read(linkOpenerProvider)(uri);
-      if (!ok) messenger.showSnackBar(SnackBar(content: Text(message)));
+      if (!ok) messenger.toast(message, kind: ToastKind.error);
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+      messenger.toast(message, kind: ToastKind.error);
     }
   }
 
@@ -56,9 +57,9 @@ class AccountScreen extends ConsumerWidget {
       if (context.mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
-      messenger.showSnackBar(SnackBar(content: Text(l.accountDeleted)));
+      messenger.toast(l.accountDeleted, kind: ToastKind.success);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e, l))));
+      messenger.toast(errorMessage(e, l), kind: ToastKind.error);
     }
   }
 
@@ -303,9 +304,9 @@ class _RemoveAdsCard extends ConsumerStatefulWidget {
 class _RemoveAdsCardState extends ConsumerState<_RemoveAdsCard> {
   bool _busy = false;
 
-  void _say(String text) {
+  void _say(String text, {ToastKind kind = ToastKind.info}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).toast(text, kind: kind);
   }
 
   /// Manda el token de Google Play al servidor, que lo valida con Google; solo
@@ -317,7 +318,7 @@ class _RemoveAdsCardState extends ConsumerState<_RemoveAdsCard> {
           .verifyPurchase(removeAdsProductId, token);
       return true;
     } catch (e) {
-      _say(errorMessage(e, l));
+      _say(errorMessage(e, l), kind: ToastKind.error);
       return false;
     }
   }
@@ -327,15 +328,17 @@ class _RemoveAdsCardState extends ConsumerState<_RemoveAdsCard> {
     setState(() => _busy = true);
     final result = await ref.read(adFreeStoreProvider).buy();
     if (result.outcome == PurchaseOutcome.purchased && result.token != null) {
-      if (await _confirm(result.token!, l)) _say(l.purchaseDone);
+      if (await _confirm(result.token!, l)) {
+        _say(l.purchaseDone, kind: ToastKind.success);
+      }
     } else {
       switch (result.outcome) {
         case PurchaseOutcome.cancelled:
           break;
         case PurchaseOutcome.unavailable:
-          _say(l.purchaseUnavailable);
+          _say(l.purchaseUnavailable, kind: ToastKind.error);
         default:
-          _say(l.purchaseFailed);
+          _say(l.purchaseFailed, kind: ToastKind.error);
       }
     }
     if (mounted) setState(() => _busy = false);
@@ -348,7 +351,7 @@ class _RemoveAdsCardState extends ConsumerState<_RemoveAdsCard> {
     if (token == null) {
       _say(l.purchaseNothingToRestore);
     } else if (await _confirm(token, l)) {
-      _say(l.purchaseRestored);
+      _say(l.purchaseRestored, kind: ToastKind.success);
     }
     if (mounted) setState(() => _busy = false);
   }

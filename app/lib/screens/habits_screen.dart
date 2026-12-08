@@ -19,6 +19,7 @@ import '../widgets/tally_marks.dart';
 import '../widgets/ui.dart';
 import 'account_screen.dart';
 import 'habit_detail_screen.dart';
+import '../widgets/toast.dart';
 
 class HabitsScreen extends ConsumerStatefulWidget {
   const HabitsScreen({super.key});
@@ -275,9 +276,8 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
           );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(errorMessage(e, context.l10n))));
+        ScaffoldMessenger.of(context)
+            .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
       }
     }
   }
@@ -747,7 +747,7 @@ Future<void> toggleHabitToday(
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessage(e, context.l10n))));
+          .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
     }
   } finally {
     pending.clear(habit.id);
@@ -857,8 +857,7 @@ class _CheckButton extends ConsumerWidget {
         message: tooltip,
         child: GestureDetector(
           onTap: !activeToday
-              ? () => ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(l.inactiveDayHint)))
+              ? () => ScaffoldMessenger.of(context).toast(l.inactiveDayHint)
               : () => toggleHabitToday(context, ref, habit, isDone),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
@@ -1354,9 +1353,8 @@ class _HabitRow extends ConsumerWidget {
               message: tooltip,
               child: GestureDetector(
                 onTap: !activeToday
-                    ? () => ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(l.inactiveDayHint)))
+                    ? () =>
+                          ScaffoldMessenger.of(context).toast(l.inactiveDayHint)
                     : () => toggleHabitToday(context, ref, habit, isDone),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
