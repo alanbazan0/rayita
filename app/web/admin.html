@@ -80,6 +80,7 @@ tr:last-child td{border-bottom:0}
   var $=function(id){return document.getElementById(id)};
   var store={get:function(){try{return sessionStorage.getItem(K)}catch(e){return null}},set:function(v){try{sessionStorage.setItem(K,v)}catch(e){}},del:function(){try{sessionStorage.removeItem(K)}catch(e){}}};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function mediumLabel(m){return m==='paid'?'De pago':m==='organic'?'Gratis':m}
   function card(t,v,sub){return '<div class="card"><small>'+t+'</small><b>'+v+'</b>'+(sub?'<br><em>'+sub+'</em>':'')+'</div>'}
   function bars(data,cls){
     var max=Math.max.apply(null,data.map(function(d){return d.n}).concat([1])),w=300,h=100,bw=w/data.length,r='';
@@ -98,8 +99,8 @@ tr:last-child td{border-bottom:0}
       card('Bots filtrados',l.bots_30d,'no cuentan arriba');
     $('cVisits').innerHTML=bars(l.daily_visits,'bar');
     $('cClicks').innerHTML=bars(l.daily_clicks,'bar2');
-    $('sources').innerHTML=l.sources.length?'<table><tr><th>Fuente</th><th>Campaña</th><th class="n">Visitas</th><th class="n">Clics</th></tr>'+
-      l.sources.map(function(x){return '<tr><td>'+esc(x.source)+'</td><td>'+esc(x.campaign)+'</td><td class="n">'+x.visits+'</td><td class="n">'+x.clicks+'</td></tr>'}).join('')+'</table>':'<p class="muted">Aún no hay visitas.</p>';
+    $('sources').innerHTML=l.sources.length?'<table><tr><th>Fuente</th><th>Medio</th><th>Campaña</th><th class="n">Visitas</th><th class="n">Clics</th><th class="n">% clics</th></tr>'+
+      l.sources.map(function(x){return '<tr><td>'+esc(x.source)+'</td><td>'+esc(mediumLabel(x.medium))+'</td><td>'+esc(x.campaign)+'</td><td class="n">'+x.visits+'</td><td class="n">'+x.clicks+'</td><td class="n">'+x.click_rate+' %</td></tr>'}).join('')+'</table>':'<p class="muted">Aún no hay visitas.</p>';
     $('userCards').innerHTML=
       card('Usuarios',u.total,u.verified+' verificados · '+u.google+' con Google')+
       card('Nuevos',u.new_7d,'7 días · 30 días: '+u.new_30d)+

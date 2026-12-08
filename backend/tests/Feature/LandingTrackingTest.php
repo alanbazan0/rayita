@@ -82,9 +82,9 @@ class LandingTrackingTest extends TestCase
         $habit = Habit::factory()->for($ana)->create();
         HabitLog::factory()->for($habit)->create();
 
-        $this->postJson('/api/track', ['event' => 'visit', 'utm_source' => 'facebook'], self::HUMAN);
-        $this->postJson('/api/track', ['event' => 'visit', 'utm_source' => 'facebook'], ['User-Agent' => 'Mozilla/5.0 Firefox/120']);
-        $this->postJson('/api/track', ['event' => 'click', 'utm_source' => 'facebook'], self::HUMAN);
+        $this->postJson('/api/track', ['event' => 'visit', 'utm_source' => 'facebook', 'utm_medium' => 'paid'], self::HUMAN);
+        $this->postJson('/api/track', ['event' => 'visit', 'utm_source' => 'facebook', 'utm_medium' => 'paid'], ['User-Agent' => 'Mozilla/5.0 Firefox/120']);
+        $this->postJson('/api/track', ['event' => 'click', 'utm_source' => 'facebook', 'utm_medium' => 'paid'], self::HUMAN);
         $this->postJson('/api/track', ['event' => 'visit'], ['User-Agent' => 'facebookexternalhit/1.1']);
 
         $r = $this->getJson('/api/admin/stats', ['X-Admin-Key' => 'secreta'])->assertOk();
@@ -101,7 +101,11 @@ class LandingTrackingTest extends TestCase
             ->assertJsonPath('landing.clicks_30d', 1)
             ->assertJsonPath('landing.click_rate', 50)
             ->assertJsonPath('landing.bots_30d', 1)
-            ->assertJsonPath('landing.sources.0.source', 'facebook');
+            ->assertJsonPath('landing.sources.0.source', 'facebook')
+            ->assertJsonPath('landing.sources.0.medium', 'paid')
+            ->assertJsonPath('landing.sources.0.visits', 2)
+            ->assertJsonPath('landing.sources.0.clicks', 1)
+            ->assertJsonPath('landing.sources.0.click_rate', 50);
         $this->assertCount(30, $r->json('users.daily_signups'));
         $this->assertSame(3, array_sum(array_column($r->json('users.daily_signups'), 'n')));
     }

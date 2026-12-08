@@ -71,12 +71,19 @@ class AdminStatsController extends Controller
 
         $sources = DB::table('landing_events')
             ->where('is_bot', false)->where('created_at', '>=', $from)
-            ->selectRaw("COALESCE(utm_source, referrer_host, 'directo') as source, COALESCE(utm_campaign, '-') as campaign, SUM(CASE WHEN event = 'visit' THEN 1 ELSE 0 END) as visits, SUM(CASE WHEN event = 'click' THEN 1 ELSE 0 END) as clicks")
-            ->groupBy('source', 'campaign')
+            ->selectRaw("COALESCE(utm_source, referrer_host, 'directo') as source, COALESCE(utm_medium, '-') as medium, COALESCE(utm_campaign, '-') as campaign, SUM(CASE WHEN event = 'visit' THEN 1 ELSE 0 END) as visits, SUM(CASE WHEN event = 'click' THEN 1 ELSE 0 END) as clicks")
+            ->groupBy('source', 'medium', 'campaign')
             ->orderByDesc('visits')
             ->limit(10)
             ->get()
-            ->map(fn ($r) => ['source' => $r->source, 'campaign' => $r->campaign, 'visits' => (int) $r->visits, 'clicks' => (int) $r->clicks])
+            ->map(fn ($r) => [
+                'source' => $r->source,
+                'medium' => $r->medium,
+                'campaign' => $r->campaign,
+                'visits' => (int) $r->visits,
+                'clicks' => (int) $r->clicks,
+                'click_rate' => $r->visits > 0 ? round($r->clicks / $r->visits * 100, 1) : 0,
+            ])
             ->all();
 
         return [
