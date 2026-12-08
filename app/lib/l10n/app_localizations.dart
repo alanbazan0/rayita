@@ -1094,6 +1094,12 @@ abstract class AppLocalizations {
   /// **'Esta versión web está disponible para las cuentas que compraron «Quitar anuncios» en la app de Android. Cómpralo allí y vuelve a entrar con la misma cuenta.'**
   String get webLockedBody;
 
+  /// No description provided for @webWelcomeSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión web es para quienes quitaron los anuncios en la app de Android. Entra con tu cuenta.'**
+  String get webWelcomeSubtitle;
+
   /// No description provided for @webLockedPlay.
   ///
   /// In es, this message translates to:

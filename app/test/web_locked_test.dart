@@ -164,4 +164,40 @@ void main() {
     );
     expect(find.text('Open in Google Play'), findsOneWidget);
   });
+
+  group('sin sesión en la web no se crean cuentas', () {
+    testWidgets('la bienvenida ofrece entrar y Google Play, no crear cuenta', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpRoot(tester, _FakeApi(null), opened: opened);
+
+      expect(find.text('Crear una cuenta'), findsNothing);
+      expect(find.text('Entrar'), findsOneWidget);
+      expect(find.textContaining('quitaron los anuncios'), findsOneWidget);
+
+      await tester.tap(find.text('Abrir en Google Play'));
+      await tester.pump();
+      expect(opened, [playStoreUri]);
+    });
+
+    testWidgets('el formulario de entrada no enlaza a crear cuenta', (
+      tester,
+    ) async {
+      await pumpRoot(tester, _FakeApi(null));
+
+      await tester.tap(find.text('Entrar'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('Crear una cuenta'), findsNothing);
+      expect(find.text('Registrarme'), findsNothing);
+    });
+
+    testWidgets('en Android sí se puede crear cuenta', (tester) async {
+      await pumpRoot(tester, _FakeApi(null), webRequiresPurchase: false);
+
+      expect(find.text('Crear una cuenta'), findsOneWidget);
+      expect(find.text('Abrir en Google Play'), findsNothing);
+    });
+  });
 }

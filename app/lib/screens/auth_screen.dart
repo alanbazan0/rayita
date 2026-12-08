@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'forgot_password_screen.dart';
 import '../core/api.dart';
+import '../core/links.dart';
 import '../core/locale.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
@@ -177,6 +178,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Widget _buildWelcome(BuildContext context) {
     final theme = Theme.of(context);
     final l = context.l10n;
+    // En la web no se crean cuentas: es solo para quien quitó los anuncios en la app.
+    final webOnly = ref.watch(webRequiresPurchaseProvider);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
@@ -206,7 +209,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      l.welcomeSubtitle,
+                      webOnly ? l.webWelcomeSubtitle : l.welcomeSubtitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: WelcomeColors.navy.withValues(alpha: 0.75),
@@ -220,19 +223,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               FadeSlideIn(
                 index: 2,
                 child: NavyButton(
-                  label: l.createAccount,
-                  onPressed: () => _open(registering: true),
+                  label: webOnly ? l.enter : l.createAccount,
+                  onPressed: () => _open(registering: !webOnly),
                 ),
               ),
               ..._googleBlock(),
               const SizedBox(height: 14),
               FadeSlideIn(
                 index: 3,
-                child: SwitchLine(
-                  question: l.haveAccountQuestion,
-                  action: l.enter,
-                  onTap: () => _open(registering: false),
-                ),
+                child: webOnly
+                    ? TextButton(
+                        onPressed: () =>
+                            ref.read(linkOpenerProvider)(playStoreUri),
+                        style: TextButton.styleFrom(
+                          foregroundColor: WelcomeColors.navy,
+                        ),
+                        child: Text(
+                          l.webLockedPlay,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      )
+                    : SwitchLine(
+                        question: l.haveAccountQuestion,
+                        action: l.enter,
+                        onTap: () => _open(registering: false),
+                      ),
               ),
             ],
           ),
@@ -391,14 +406,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   onPressed: _busy ? null : _submit,
                 ),
                 ..._googleBlock(),
-                const SizedBox(height: 14),
-                SwitchLine(
-                  question: _registering
-                      ? l.haveAccountQuestion
-                      : l.noAccountQuestion,
-                  action: _registering ? l.enter : l.createAccount,
-                  onTap: _busy ? null : () => _open(registering: !_registering),
-                ),
+                if (!ref.watch(webRequiresPurchaseProvider)) ...[
+                  const SizedBox(height: 14),
+                  SwitchLine(
+                    question: _registering
+                        ? l.haveAccountQuestion
+                        : l.noAccountQuestion,
+                    action: _registering ? l.enter : l.createAccount,
+                    onTap: _busy
+                        ? null
+                        : () => _open(registering: !_registering),
+                  ),
+                ],
               ],
             ),
           ),

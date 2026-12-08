@@ -621,6 +621,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esta versión web está disponible para las cuentas que compraron «Quitar anuncios» en la app de Android. Cómpralo allí y vuelve a entrar con la misma cuenta.';
 
   @override
+  String get webWelcomeSubtitle =>
+      'La versión web es para quienes quitaron los anuncios en la app de Android. Entra con tu cuenta.';
+
+  @override
   String get webLockedPlay => 'Abrir en Google Play';
 
   @override

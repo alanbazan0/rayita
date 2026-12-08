@@ -336,6 +336,7 @@
   "hidePassword": "Ocultar contraseña",
   "webLockedTitle": "La web es para quienes quitaron los anuncios",
   "webLockedBody": "Esta versión web está disponible para las cuentas que compraron «Quitar anuncios» en la app de Android. Cómpralo allí y vuelve a entrar con la misma cuenta.",
+  "webWelcomeSubtitle": "La versión web es para quienes quitaron los anuncios en la app de Android. Entra con tu cuenta.",
   "webLockedPlay": "Abrir en Google Play",
   "webLockedRefresh": "Ya lo compré, actualizar"
 }

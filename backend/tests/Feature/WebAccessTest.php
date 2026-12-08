@@ -106,4 +106,53 @@ class WebAccessTest extends TestCase
     {
         $this->getJson('/api/habits', self::WEB)->assertUnauthorized();
     }
+
+    public function test_la_web_no_crea_cuentas_con_correo(): void
+    {
+        $this->postJson('/api/register', [
+            'name' => 'Ana', 'email' => 'ana@example.com',
+            'password' => 'secreto-123', 'password_confirmation' => 'secreto-123',
+        ], self::WEB)
+            ->assertForbidden()
+            ->assertJsonPath('code', 'web_signup_disabled');
+
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_la_web_no_crea_cuentas_nuevas_con_google_pero_deja_entrar_a_las_existentes(): void
+    {
+        config(['registration.invite_code' => null]);
+        $this->mock(\App\Services\GoogleIdTokenVerifier::class, function ($mock) {
+            $mock->shouldReceive('verify')->andReturn(['sub' => 'g-1', 'email' => 'nueva@example.com', 'name' => 'Nueva', 'picture' => null]);
+            $mock->shouldReceive('audiences')->andReturn(['web.apps.googleusercontent.com']);
+        });
+
+        $this->postJson('/api/google', ['id_token' => 't'], self::WEB)
+            ->assertForbidden()
+            ->assertJsonPath('code', 'web_signup_disabled');
+        $this->assertSame(0, User::count());
+
+        User::factory()->create(['email' => 'nueva@example.com']);
+        $this->postJson('/api/google', ['id_token' => 't'], self::WEB)->assertOk()->assertJsonStructure(['token']);
+    }
+
+    public function test_android_si_puede_crear_cuentas(): void
+    {
+        config(['registration.invite_code' => null]);
+
+        $this->postJson('/api/register', [
+            'name' => 'Ana', 'email' => 'ana@example.com',
+            'password' => 'secreto-123', 'password_confirmation' => 'secreto-123',
+        ])->assertCreated();
+    }
+
+    public function test_si_se_abre_la_web_a_todos_tambien_se_pueden_crear_cuentas(): void
+    {
+        config(['app.web_requires_purchase' => false, 'registration.invite_code' => null]);
+
+        $this->postJson('/api/register', [
+            'name' => 'Ana', 'email' => 'ana@example.com',
+            'password' => 'secreto-123', 'password_confirmation' => 'secreto-123',
+        ], self::WEB)->assertCreated();
+    }
 }

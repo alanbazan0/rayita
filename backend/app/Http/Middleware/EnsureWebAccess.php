@@ -19,11 +19,25 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureWebAccess
 {
+    /** La petición viene de la app web y la web está restringida a quienes pagaron. */
+    public static function isRestrictedWeb(Request $request): bool
+    {
+        return strtolower((string) $request->header('X-Client')) === 'web'
+            && config('app.web_requires_purchase');
+    }
+
+    /** Las cuentas nuevas no se crean desde la web (no tendrían la compra): solo desde la app. */
+    public static function signupBlockedResponse(): Response
+    {
+        return response()->json([
+            'message' => __('Las cuentas nuevas se crean en la app de Android.'),
+            'code' => 'web_signup_disabled',
+        ], 403);
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
-        $isWeb = strtolower((string) $request->header('X-Client')) === 'web';
-
-        if ($isWeb && config('app.web_requires_purchase') && ! $request->user()?->ads_removed) {
+        if (self::isRestrictedWeb($request) && ! $request->user()?->ads_removed) {
             return response()->json([
                 'message' => __('La versión web es para quienes quitaron los anuncios. Cómpralo en la app de Android.'),
                 'code' => 'web_requires_purchase',

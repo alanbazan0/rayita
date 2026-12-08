@@ -6,6 +6,7 @@ use App\Exceptions\GoogleLoginException;
 use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\GoogleLoginRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Middleware\EnsureWebAccess;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use App\Services\EmailVerificationService;
@@ -26,6 +27,10 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): JsonResponse
     {
+        if (EnsureWebAccess::isRestrictedWeb($request)) {
+            return EnsureWebAccess::signupBlockedResponse();
+        }
+
         $user = User::create($request->safe()->except(['password_confirmation', 'invite_code']));
 
         // Si el correo falla, la cuenta queda creada y el usuario puede pedir
@@ -80,6 +85,10 @@ class AuthController extends Controller
         $created = false;
 
         if ($user === null) {
+            if (EnsureWebAccess::isRestrictedWeb($request)) {
+                return EnsureWebAccess::signupBlockedResponse();
+            }
+
             if (InviteCode::required() && ! InviteCode::accepts($request->input('invite_code'))) {
                 throw ValidationException::withMessages([
                     'invite_code' => [$request->filled('invite_code')
