@@ -119,6 +119,17 @@ lftp, curl y flutter) usando `.env.deploy`.
 - No generar cachés de config en el CI: guardan rutas absolutas del runner. Se hacen en el servidor.
 - Contraseñas con comilla simple (`'`) no son compatibles con el `.env` generado.
 
+## Panel de estadísticas y página /descargar
+
+- `https://rayita.alanbazan.com.mx/descargar` es la página de los anuncios. Cuenta visitas y clics en
+  "Disponible en Google Play" (`POST /api/track`, tabla `landing_events`; sin cookies ni IP, solo un hash diario).
+  En el anuncio usa la URL con la campaña: `.../descargar?utm_source=facebook&utm_medium=paid&utm_campaign=reel`.
+- `https://rayita.alanbazan.com.mx/admin` es el panel (usuarios, actividad, compras, visitas y clics). Pide la llave
+  `ADMIN_KEY`, que se envía en la cabecera `X-Admin-Key` a `GET /api/admin/stats`.
+- Para activarlo crea el secreto `ADMIN_KEY` en GitHub (`openssl rand -hex 24`) y vuelve a lanzar **Deploy API**
+  (con `deploy.sh`, ponlo en `.env.deploy`). Sin `ADMIN_KEY` el panel responde 404.
+- Los bots de Meta y similares se guardan con `is_bot` y no cuentan en las cifras.
+
 ## Si algo falla
 
 Actions → **Operación del servidor** → `logs` muestra el final de `storage/logs`, y `diag`

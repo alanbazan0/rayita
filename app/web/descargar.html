@@ -71,5 +71,20 @@ Disponible en Google Play</a>
 <a href="privacidad">Privacidad</a><a href="terminos">Términos</a><a href="mailto:support@alanbazan.com.mx">Contacto</a>
 <p>Google Play es una marca de Google LLC.</p>
 </footer>
+<script>
+// Cuenta visitas y clics (sin cookies ni IP; ver /privacidad). Si falla, la página funciona igual.
+(function(){
+  var q=new URLSearchParams(location.search), API='https://api.rayita.alanbazan.com.mx/api/track';
+  function send(ev){
+    try{
+      var b=new URLSearchParams({event:ev,page:'descargar',referrer:document.referrer||''});
+      ['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=q.get(k);if(v)b.set(k,v.slice(0,60))});
+      fetch(API,{method:'POST',body:b,keepalive:true,mode:'no-cors'});
+    }catch(e){}
+  }
+  send('visit');
+  ['play1','play2'].forEach(function(id){var a=document.getElementById(id);if(a)a.addEventListener('click',function(){send('click')})});
+})();
+</script>
 </body>
 </html>

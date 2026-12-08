@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminStatsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConfigController;
 use App\Http\Controllers\EmailVerificationController;
@@ -8,11 +9,17 @@ use App\Http\Controllers\HabitLogController;
 use App\Http\Controllers\HabitStatsController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\TrackController;
+use App\Http\Middleware\EnsureAdminKey;
 use App\Http\Middleware\EnsureEmailVerified;
 use App\Http\Middleware\EnsureWebAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/config', [ConfigController::class, 'show'])->middleware('throttle:60,1');
+// Visitas y clics de la página /descargar (anuncios) y panel de estadísticas.
+Route::post('/track', [TrackController::class, 'store'])->middleware('throttle:120,1');
+Route::get('/admin/stats', [AdminStatsController::class, 'show'])->middleware(['throttle:30,1', EnsureAdminKey::class]);
+
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/google', [AuthController::class, 'google'])->middleware('throttle:10,1');

@@ -22,6 +22,14 @@ return [
     'web_requires_purchase' => (bool) env('WEB_REQUIRES_PURCHASE', true),
 
     /*
+    |--------------------------------------------------------------------------
+    | Llave del panel de estadísticas
+    |--------------------------------------------------------------------------
+    | Vacía = el panel (/api/admin/stats) no existe. Ver EnsureAdminKey.
+    */
+    'admin_key' => env('ADMIN_KEY'),
+
+    /*
     | Datos que salen en los correos: dirección de ayuda y sitio donde está el logo.
     */
     'support_email' => env('SUPPORT_EMAIL', 'support@alanbazan.com.mx'),

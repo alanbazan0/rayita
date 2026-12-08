@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Rayita</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+:root{--bg:#F6EFE6;--ink:#1B2340;--muted:#5d6480;--card:#fff;--line:#e4dccf;--accent:#5C5EDD;--ok:#2e9e6b;--warn:#d98a1f}
+@media (prefers-color-scheme:dark){:root{--bg:#14172a;--ink:#eceefb;--muted:#a3a8c8;--card:#1d2140;--line:#2c3157;--accent:#9aa0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+h2{font-size:17px;margin:28px 0 10px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:var(--accent);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--accent);border:1px solid var(--line)}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:340px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card small{color:var(--muted);display:block}
+.card b{font-size:26px;line-height:1.2}
+.card em{font-style:normal;color:var(--muted);font-size:13px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chart h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+svg{width:100%;height:110px;display:block}
+.bar{fill:var(--accent)}.bar2{fill:var(--ok)}
+.ax{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13px;font-weight:600}
+td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+#err{color:#c0392b;min-height:22px}
+.muted{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<section id="login" hidden>
+<h1>Panel de Rayita</h1>
+<p class="muted">Escribe tu llave de administrador.</p>
+<p><input id="key" type="password" placeholder="Llave" autocomplete="current-password"></p>
+<p><button id="go">Entrar</button></p>
+<p id="err"></p>
+</section>
+
+<section id="panel" hidden>
+<header>
+<h1>Rayita · Estadísticas</h1>
+<div><span class="muted" id="when"></span> <button class="sec" id="refresh">Actualizar</button> <button class="sec" id="out">Salir</button></div>
+</header>
+
+<h2>Página de descarga (anuncios)</h2>
+<div class="grid" id="landingCards"></div>
+<div class="two" style="margin-top:12px">
+<div class="chart"><h3>Visitas por día (30 días)</h3><div id="cVisits"></div></div>
+<div class="chart"><h3>Clics en Google Play por día</h3><div id="cClicks"></div></div>
+</div>
+<h2>De dónde llegan</h2>
+<div id="sources"></div>
+<p class="muted">Se cuentan solo personas: los rastreadores de Meta y otros bots se separan. Las instalaciones reales se ven en Play Console (Estadísticas &gt; Adquisición, fuente “facebook”).</p>
+
+<h2>Usuarios</h2>
+<div class="grid" id="userCards"></div>
+<div class="two" style="margin-top:12px">
+<div class="chart"><h3>Altas por día (30 días)</h3><div id="cSignups"></div></div>
+<div class="chart"><h3>Marcas de hábitos por día</h3><div id="cLogs"></div></div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+  var API='https://api.rayita.alanbazan.com.mx/api/admin/stats', K='rayita_admin_key';
+  var $=function(id){return document.getElementById(id)};
+  var store={get:function(){try{return sessionStorage.getItem(K)}catch(e){return null}},set:function(v){try{sessionStorage.setItem(K,v)}catch(e){}},del:function(){try{sessionStorage.removeItem(K)}catch(e){}}};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function card(t,v,sub){return '<div class="card"><small>'+t+'</small><b>'+v+'</b>'+(sub?'<br><em>'+sub+'</em>':'')+'</div>'}
+  function bars(data,cls){
+    var max=Math.max.apply(null,data.map(function(d){return d.n}).concat([1])),w=300,h=100,bw=w/data.length,r='';
+    data.forEach(function(d,i){var bh=Math.max(d.n/max*(h-4),d.n?2:0);
+      r+='<rect class="'+cls+'" x="'+(i*bw+1)+'" y="'+(h-bh)+'" width="'+(bw-2)+'" height="'+bh+'" rx="2"><title>'+d.date+': '+d.n+'</title></rect>'});
+    var tot=data.reduce(function(a,d){return a+d.n},0);
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+r+'</svg><div class="ax"><span>'+data[0].date.slice(5)+'</span><span>Total: '+tot+' · máx. '+max+'</span><span>'+data[data.length-1].date.slice(5)+'</span></div>'}
+  function render(s){
+    var l=s.landing,u=s.users,a=s.activity;
+    $('when').textContent='Actualizado '+new Date(s.generated_at).toLocaleString('es-MX');
+    $('landingCards').innerHTML=
+      card('Visitas (30 días)',l.visits_30d,'7 días: '+l.visits_7d+' · total: '+l.visits_total)+
+      card('Visitantes únicos',l.unique_30d,'últimos 30 días')+
+      card('Clics a Google Play',l.clicks_30d,'7 días: '+l.clicks_7d+' · total: '+l.clicks_total)+
+      card('Clics / visitas',l.click_rate+' %','quienes tocaron el botón')+
+      card('Bots filtrados',l.bots_30d,'no cuentan arriba');
+    $('cVisits').innerHTML=bars(l.daily_visits,'bar');
+    $('cClicks').innerHTML=bars(l.daily_clicks,'bar2');
+    $('sources').innerHTML=l.sources.length?'<table><tr><th>Fuente</th><th>Campaña</th><th class="n">Visitas</th><th class="n">Clics</th></tr>'+
+      l.sources.map(function(x){return '<tr><td>'+esc(x.source)+'</td><td>'+esc(x.campaign)+'</td><td class="n">'+x.visits+'</td><td class="n">'+x.clicks+'</td></tr>'}).join('')+'</table>':'<p class="muted">Aún no hay visitas.</p>';
+    $('userCards').innerHTML=
+      card('Usuarios',u.total,u.verified+' verificados · '+u.google+' con Google')+
+      card('Nuevos',u.new_7d,'7 días · 30 días: '+u.new_30d)+
+      card('Activos',u.active_7d,'marcaron en 7 días · 30 días: '+u.active_30d)+
+      card('Quitaron anuncios',u.ads_removed,u.purchase_rate+' % de los verificados')+
+      card('Hábitos',a.habits,a.logs+' marcas en total');
+    $('cSignups').innerHTML=bars(u.daily_signups,'bar');
+    $('cLogs').innerHTML=bars(a.daily_logs,'bar2');
+  }
+  function show(login){$('login').hidden=!login;$('panel').hidden=login}
+  function load(key){
+    $('err').textContent='';
+    return fetch(API,{headers:{'X-Admin-Key':key,Accept:'application/json'}}).then(function(r){
+      if(r.status===404) throw new Error('El panel no está activado en el servidor (falta ADMIN_KEY).');
+      if(r.status===403) throw new Error('Llave incorrecta.');
+      if(!r.ok) throw new Error('Error '+r.status+'. Intenta de nuevo.');
+      return r.json();
+    }).then(function(s){store.set(key);render(s);show(false)})
+    .catch(function(e){store.del();show(true);$('err').textContent=e.message||'No se pudo conectar.'});
+  }
+  $('go').onclick=function(){load($('key').value.trim())};
+  $('key').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+  $('refresh').onclick=function(){load(store.get()||'')};
+  $('out').onclick=function(){store.del();$('key').value='';show(true)};
+  var saved=store.get();
+  if(saved) load(saved); else show(true);
+})();
+</script>
+</body>
+</html>
