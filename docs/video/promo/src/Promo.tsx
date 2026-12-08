@@ -3,6 +3,7 @@ import {
   AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring,
   staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
+import { Lang, TEXT, clipSrc } from './texts';
 
 const PRIMARY = '#5C5EDD';
 const INK = '#17262A';
@@ -55,13 +56,14 @@ const Tally: React.FC = () => {
   );
 };
 
-const Intro = () => {
+const Intro: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const t = TEXT[lang];
   const p = useIn(0);
   return (
     <AbsoluteFill style={{ background: `linear-gradient(160deg, #738AE6, ${PRIMARY} 70%)`, justifyContent: 'center', alignItems: 'center', gap: 60 }}>
       <Tally />
       <div style={{ opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>
-        <Caption text="¿Cuántos días llevas?" sub="Construye hábitos, rayita por rayita" />
+        <Caption text={t.introTitle} sub={t.introSub} />
       </div>
     </AbsoluteFill>
   );
@@ -80,18 +82,19 @@ const Scene: React.FC<{ bg: string; caption: string; sub?: string; children: Rea
     );
   };
 
-const Outro = () => {
+const Outro: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const t = TEXT[lang];
   const p = useIn(0);
   const b = useIn(14);
   return (
     <AbsoluteFill style={{ background: `linear-gradient(160deg, #738AE6, ${PRIMARY} 70%)`, justifyContent: 'center', alignItems: 'center', gap: 36 }}>
       <Img src={staticFile('icon.png')} style={{ width: 300, height: 300, borderRadius: 70, transform: `scale(${0.6 + 0.4 * p})`, opacity: p, boxShadow: '0 30px 70px rgba(10,12,60,.4)' }} />
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 130, color: '#fff', opacity: p }}>Rayita</div>
-      <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 46, color: '#fff', opacity: p * 0.9 }}>Hábitos día a día</div>
+      <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 46, color: '#fff', opacity: p * 0.9 }}>{t.outroSub}</div>
       <div style={{
         marginTop: 50, background: '#fff', color: PRIMARY, fontFamily: FONT, fontWeight: 800, fontSize: 50,
         padding: '30px 64px', borderRadius: 100, opacity: b, transform: `translateY(${(1 - b) * 40}px)`,
-      }}>Gratis en Google Play</div>
+      }}>{t.outroCta}</div>
     </AbsoluteFill>
   );
 };
@@ -119,30 +122,34 @@ const Clip: React.FC<{ src: string; from: number; rate?: number }> = ({ src, fro
     style={{ width: '100%', height: '100%', objectFit: 'cover' }} muted />
 );
 
-export const Promo: React.FC = () => (
+export const Promo: React.FC<{ lang?: Lang }> = ({ lang = 'es' }) => {
+  const t = TEXT[lang];
+  const c = (name: string) => clipSrc(lang, name);
+  return (
   <AbsoluteFill>
     <Audio src={staticFile('music.wav')} volume={0.8} />
-    <Sequence from={0} durationInFrames={90}><Intro /></Sequence>
+    <Sequence from={0} durationInFrames={90}><Intro lang={lang} /></Sequence>
     <Sequence from={90} durationInFrames={120}>
-      <Scene bg="#F2F3F8" dark caption="Márcalo con un toque" sub="y mira crecer tu racha">
-        <Phone><Clip src="02-marcar.mp4" from={1.5} /></Phone>
+      <Scene bg="#F2F3F8" dark caption={t.markTitle} sub={t.markSub}>
+        <Phone><Clip src={c('02-marcar.mp4')} from={1.5} /></Phone>
       </Scene>
     </Sequence>
     <Sequence from={210} durationInFrames={190}>
-      <Scene bg={`linear-gradient(160deg, #738AE6, ${PRIMARY})`} caption="Tus rachas y tu calendario" sub="siempre a la vista">
-        <Phone><Clip src="12-calendario.mp4" from={4.5} rate={1.15} /></Phone>
+      <Scene bg={`linear-gradient(160deg, #738AE6, ${PRIMARY})`} caption={t.calTitle} sub={t.calSub}>
+        <Phone><Clip src={c('12-calendario.mp4')} from={4.5} rate={1.15} /></Phone>
       </Scene>
     </Sequence>
     <Sequence from={400} durationInFrames={190}>
-      <Scene bg="#F2F3F8" dark caption="Crea hábitos a tu medida" sub="nombre, color e ícono">
-        <Phone><Clip src="13-crear.mp4" from={2.0} rate={2} /></Phone>
+      <Scene bg="#F2F3F8" dark caption={t.createTitle} sub={t.createSub}>
+        <Phone><Clip src={c('13-crear.mp4')} from={2.0} rate={2} /></Phone>
       </Scene>
     </Sequence>
     <Sequence from={590} durationInFrames={185}>
-      <Scene bg={`linear-gradient(160deg, #738AE6, ${PRIMARY})`} caption="Elige cómo verlos" sub="tarjetas, anchas o en lista">
-        <Phone><Clip src="11-vistas.mp4" from={1.0} rate={1.25} /></Phone>
+      <Scene bg={`linear-gradient(160deg, #738AE6, ${PRIMARY})`} caption={t.viewsTitle} sub={t.viewsSub}>
+        <Phone><Clip src={c('11-vistas.mp4')} from={1.0} rate={1.25} /></Phone>
       </Scene>
     </Sequence>
-    <Sequence from={775} durationInFrames={90}><Outro /></Sequence>
+    <Sequence from={775} durationInFrames={90}><Outro lang={lang} /></Sequence>
   </AbsoluteFill>
-);
+  );
+};
