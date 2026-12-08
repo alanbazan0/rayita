@@ -1,8 +1,9 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Páginas con URL limpia: /privacidad, /terminos, /privacy, /terms, /eliminar-cuenta, /delete-account y /descargar (página del anuncio).
+  # Páginas con URL limpia: /privacidad, /terminos, /privacy, /terms, /eliminar-cuenta, /delete-account y /descargar o /download (página del anuncio).
   RewriteRule ^(privacidad|terminos|privacy|terms|eliminar-cuenta|delete-account|descargar|admin)/?$ /$1.html [L]
+  RewriteRule ^download/?$ /descargar.html [L]
 
   # Flutter web (SPA): cualquier ruta que no sea un archivo o carpeta va a index.html.
   # OJO: sin reglas de /api aquí; la API vive en api.rayita.alanbazan.com.mx
