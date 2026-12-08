@@ -60,6 +60,13 @@ class PlayAdFreeStore implements AdFreeStore {
     final sub = _iap.purchaseStream.listen(
       (purchases) async {
         for (final p in purchases) {
+          // Cuando la compra no avanza (la cancelaron, ya la tienes o Play falló),
+          // el plugin avisa con un evento SIN producto. Hay que contarlo como el
+          // resultado; si se ignora, el botón se queda esperando hasta el timeout.
+          if (_endedWithoutProduct(p)) {
+            if (!done.isCompleted) done.complete(p);
+            continue;
+          }
           if (p.productID != removeAdsProductId) continue;
           if (p.status == PurchaseStatus.pending) continue;
           if (p.pendingCompletePurchase) await _iap.completePurchase(p);
@@ -77,6 +84,18 @@ class PlayAdFreeStore implements AdFreeStore {
       await sub.cancel();
     }
   }
+
+  /// Evento de error o cancelación sin producto: el flujo de compra terminó.
+  static bool _endedWithoutProduct(PurchaseDetails p) =>
+      p.productID.isEmpty &&
+      (p.status == PurchaseStatus.error || p.status == PurchaseStatus.canceled);
+
+  /// Play avisa así de que esta cuenta ya compró el producto.
+  static bool _alreadyOwned(PurchaseDetails? p) =>
+      p != null &&
+      p.productID.isEmpty &&
+      p.status == PurchaseStatus.error &&
+      (p.error?.message.contains('itemAlreadyOwned') ?? false);
 
   static bool _paid(PurchaseDetails? p) =>
       p != null &&
@@ -100,6 +119,13 @@ class PlayAdFreeStore implements AdFreeStore {
           PurchaseOutcome.purchased,
           result!.verificationData.serverVerificationData,
         );
+      }
+      // Ya la tenía: en vez de fallar, se recupera la compra para validarla.
+      if (_alreadyOwned(result)) {
+        final token = await restore();
+        if (token != null) {
+          return PurchaseResult(PurchaseOutcome.purchased, token);
+        }
       }
       return PurchaseResult(
         result?.status == PurchaseStatus.canceled
