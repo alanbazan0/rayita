@@ -4,6 +4,8 @@ Allow: /privacidad
 Allow: /terminos
 Allow: /privacy
 Allow: /terms
+Allow: /descargar
+Allow: /img/
 Allow: /eliminar-cuenta
 Allow: /delete-account
 # AdMob lee este archivo para verificar a los vendedores de anuncios de la app.
