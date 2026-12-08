@@ -63,7 +63,11 @@ class Api {
           Dio(
             BaseOptions(
               baseUrl: apiBaseUrl,
-              headers: {'Accept': 'application/json'},
+              headers: {
+                'Accept': 'application/json',
+                // La API distingue la web (solo para quien quitó los anuncios).
+                if (kIsWeb) 'X-Client': 'web',
+              },
               connectTimeout: const Duration(seconds: 10),
             ),
           ) {

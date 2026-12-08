@@ -26,6 +26,10 @@ final linkOpenerProvider = Provider<Future<bool> Function(Uri)>(
       (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
 
+/// En la versión web, solo entran las cuentas que quitaron los anuncios. Se
+/// sustituye en los tests.
+final webRequiresPurchaseProvider = Provider<bool>((ref) => kIsWeb);
+
 final apiProvider = Provider<Api>(
   (ref) => Api(language: () => effectiveLanguageCode(ref.read(localeProvider))),
 );

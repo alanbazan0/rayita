@@ -10,3 +10,8 @@ Uri termsUri(String languageCode) =>
     Uri.parse('$siteUrl/${languageCode == 'es' ? 'terminos' : 'terms'}');
 
 Uri supportUri() => Uri(scheme: 'mailto', path: supportEmail);
+
+/// Ficha de Rayita en Google Play.
+final playStoreUri = Uri.parse(
+  'https://play.google.com/store/apps/details?id=com.rayita.app',
+);

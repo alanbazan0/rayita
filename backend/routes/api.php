@@ -9,6 +9,7 @@ use App\Http\Controllers\HabitStatsController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Middleware\EnsureEmailVerified;
+use App\Http\Middleware\EnsureWebAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/config', [ConfigController::class, 'show'])->middleware('throttle:60,1');
@@ -33,13 +34,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureEmailVerified::class)->group(function () {
         Route::post('/purchases/verify', [PurchaseController::class, 'verify'])->middleware('throttle:10,1');
 
-        Route::apiResource('habits', HabitController::class);
-        Route::get('/habits/{habit}/stats', [HabitStatsController::class, 'show']);
+        // La web solo es para quienes quitaron los anuncios (ver EnsureWebAccess).
+        Route::middleware(EnsureWebAccess::class)->group(function () {
+            Route::apiResource('habits', HabitController::class);
+            Route::get('/habits/{habit}/stats', [HabitStatsController::class, 'show']);
 
-        Route::get('/logs', [HabitLogController::class, 'index']);
-        Route::put('/habits/{habit}/logs/{date}', [HabitLogController::class, 'upsert'])
-            ->where('date', '\d{4}-\d{2}-\d{2}');
-        Route::delete('/habits/{habit}/logs/{date}', [HabitLogController::class, 'destroy'])
-            ->where('date', '\d{4}-\d{2}-\d{2}');
+            Route::get('/logs', [HabitLogController::class, 'index']);
+            Route::put('/habits/{habit}/logs/{date}', [HabitLogController::class, 'upsert'])
+                ->where('date', '\d{4}-\d{2}-\d{2}');
+            Route::delete('/habits/{habit}/logs/{date}', [HabitLogController::class, 'destroy'])
+                ->where('date', '\d{4}-\d{2}-\d{2}');
+        });
     });
 });

@@ -611,4 +611,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get webLockedTitle => 'The web is for people who removed the ads';
+
+  @override
+  String get webLockedBody =>
+      'This web version is available to accounts that bought “Remove ads” in the Android app. Buy it there and sign in again with the same account.';
+
+  @override
+  String get webLockedPlay => 'Open in Google Play';
+
+  @override
+  String get webLockedRefresh => 'I already bought it, refresh';
 }

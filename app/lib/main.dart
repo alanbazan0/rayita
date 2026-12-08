@@ -8,6 +8,7 @@ import 'core/providers.dart';
 import 'core/theme.dart';
 import 'screens/auth_screen.dart';
 import 'screens/habits_screen.dart';
+import 'screens/web_locked_screen.dart';
 import 'screens/verify_email_screen.dart';
 import 'widgets/splash_screen.dart';
 
@@ -65,7 +66,10 @@ class AppRoot extends ConsumerWidget {
           screen = const AuthScreen();
         } else if (user.emailVerified) {
           // Sin correo verificado solo se ve la pantalla del código.
-          screen = const HabitsScreen();
+          // La web es un extra para quien quitó los anuncios.
+          screen = ref.watch(webRequiresPurchaseProvider) && !user.adsRemoved
+              ? const WebLockedScreen()
+              : const HabitsScreen();
         } else {
           screen = VerifyEmailScreen(user: user);
         }

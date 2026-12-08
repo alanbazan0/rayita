@@ -58,6 +58,20 @@ Sin el secreto, el endpoint responde 503 ("No se pudo validar la compra ahora") 
 anuncios: es el comportamiento seguro. Para probar compras reales sin cobrarte, agrega tu correo en
 Play Console → *Configuración → Pruebas de licencia*.
 
+## Versión web solo para quienes quitaron los anuncios
+
+La web (`rayita.alanbazan.com.mx`) es un extra de la compra "Quitar anuncios":
+
+- La app web manda la cabecera `X-Client: web`. Si la cuenta no tiene la compra, la API de hábitos, marcas y
+  estadísticas responde **403** con `code: web_requires_purchase` (`App\Http\Middleware\EnsureWebAccess`).
+  `/api/me`, el cierre de sesión y la verificación de correo siguen abiertos para poder mostrar el aviso.
+- En la app, esa cuenta ve `WebLockedScreen`: abrir Google Play, "Ya lo compré, actualizar" y "Usar otra cuenta".
+- Android no manda la cabecera y no se ve afectado.
+- Para abrir la web a todos otra vez: `WEB_REQUIRES_PURCHASE=false` en el `.env` de producción (por defecto es `true`),
+  más un nuevo `config:cache`.
+- Es un control de producto, no de seguridad: la cabecera la manda el cliente, así que quien llame a la API a mano
+  sin ella no se ve frenado.
+
 ## Correo de los códigos de verificación
 
 En producción se envía por **SMTP** autenticado con el buzón `support@alanbazan.com.mx`

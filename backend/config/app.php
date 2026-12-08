@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | La versión web solo la usan quienes quitaron los anuncios (compra en Android).
+    | Ponlo en false para abrirla a todos. Ver App\Http\Middleware\EnsureWebAccess.
+    */
+    'web_requires_purchase' => (bool) env('WEB_REQUIRES_PURCHASE', true),
+
+    /*
     | Datos que salen en los correos: dirección de ayuda y sitio donde está el logo.
     */
     'support_email' => env('SUPPORT_EMAIL', 'support@alanbazan.com.mx'),

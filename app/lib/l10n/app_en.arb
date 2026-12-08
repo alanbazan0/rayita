@@ -191,5 +191,9 @@
     }
   },
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "webLockedTitle": "The web is for people who removed the ads",
+  "webLockedBody": "This web version is available to accounts that bought “Remove ads” in the Android app. Buy it there and sign in again with the same account.",
+  "webLockedPlay": "Open in Google Play",
+  "webLockedRefresh": "I already bought it, refresh"
 }
