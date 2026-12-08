@@ -79,3 +79,43 @@ Sin el cliente de la huella de Play, Google funcionaría en tu teléfono y **fal
 
 - Sube a Play Console el `mapping.txt` y los símbolos de la versión, para leer los fallos ofuscados.
 - Cada actualización: sube el `+N` de `pubspec.yaml`, compila el `.aab` y súbelo.
+
+## 7. Publicar automáticamente (GitHub Actions o desde tu Mac)
+
+Dos formas, equivalentes. Las dos compilan el `.aab` firmado con la llave de subida y lo suben a Play
+con la API de Google. **Google sigue revisando cada versión**: se automatiza la subida, no la revisión.
+
+- **GitHub Actions**: *Actions → Publicar en Google Play → Run workflow* (`.github/workflows/deploy-play.yml`).
+  Elige la pista (`internal` o `production`) y el estado: `draft` (borrador, lo envías tú a revisión),
+  `completed` (a todos en cuanto se apruebe) o `inProgress` (solo una fracción, ej. `0.1` = 10 %).
+- **Desde tu Mac**: `app/tool/deploy_play.sh [internal|production] [draft|completed]`
+  (requiere `brew install fastlane`; guarda copia en `~/rayita-release/<versión>/`).
+
+Antes de cada publicación **sube el `+N` de `app/pubspec.yaml`**: Play rechaza un código de versión repetido.
+Se recomienda empezar con `internal` + `draft` hasta que el flujo te dé confianza.
+
+### Cuenta de servicio que publica (distinta de la de compras)
+
+1. Google Cloud (proyecto `rayita-515805`) → *IAM → Cuentas de servicio* → crea `rayita-play-publisher`
+   → *Claves* → crea una clave JSON. Guárdala fuera del repo (ej. `~/.android/rayita-play-publisher.json`).
+2. Play Console → *Usuarios y permisos* → *Invitar usuarios* → pega el correo de esa cuenta →
+   permisos de la app Rayita: **Publicar versiones en pistas de prueba** y **Lanzar apps a producción**
+   (no le des finanzas ni administración). Puede tardar unos minutos en aplicar.
+3. Para la API, *APIs y servicios* debe tener habilitada **Google Play Android Developer API**
+   (ya lo está si la verificación de compras funciona).
+
+### Secretos de GitHub (Settings → Secrets and variables → Actions)
+
+| Secreto | Valor |
+| --- | --- |
+| `PLAY_PUBLISH_SA_JSON` | contenido completo del JSON de `rayita-play-publisher` |
+| `UPLOAD_KEYSTORE_B64` | `base64 -i ~/.android/rayita-upload/upload-keystore.jks \| pbcopy` |
+| `UPLOAD_STORE_PASSWORD` | `storePassword` de `android/key.properties` |
+| `UPLOAD_KEY_PASSWORD` | `keyPassword` de `android/key.properties` |
+| `UPLOAD_KEY_ALIAS` | `upload` |
+| `ADMOB_APP_ID` | `ca-app-pub-…~…` (el real) |
+| `ADMOB_BANNER_ID` | `ca-app-pub-…/…` (el real) |
+
+El workflow reconstruye la llave en el runner y la borra al terminar; nunca entra al repositorio.
+Los símbolos de Dart y el `mapping.txt` quedan como artefacto de la ejecución (90 días); además se suben
+a Play junto con el `.aab`. Para la copia permanente, descárgalos a `~/rayita-release/<versión>/`.

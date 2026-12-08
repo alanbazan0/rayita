@@ -1,0 +1,122 @@
+name: Publicar en Google Play
+
+# Compila el .aab firmado con la llave de subida y lo sube a Play Console.
+# Solo se lanza a mano (Actions > Publicar en Google Play > Run workflow).
+# Antes sube la versión en app/pubspec.yaml (el número tras el "+"): Play rechaza repetidos.
+# Secretos necesarios: docs/RELEASE_ANDROID.md, sección "Publicar automáticamente".
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Pista de destino'
+        type: choice
+        options: [internal, production]
+        default: internal
+      status:
+        description: 'draft = borrador para enviarlo tú; completed = a todos en cuanto Google lo apruebe; inProgress = solo a la fracción de abajo'
+        type: choice
+        options: [draft, completed, inProgress]
+        default: draft
+      rollout:
+        description: 'Solo con inProgress: fracción de usuarios (0.05 = 5 %, 0.5 = 50 %)'
+        type: string
+        default: '0.1'
+
+concurrency:
+  group: deploy-play
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: com.rayita.app
+  API_BASE_URL: https://api.rayita.alanbazan.com.mx/api
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar los secretos
+        env:
+          PLAY_SA: ${{ secrets.PLAY_PUBLISH_SA_JSON }}
+          KS: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          ADMOB_APP: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER: ${{ secrets.ADMOB_BANNER_ID }}
+        run: |
+          missing=0
+          for v in PLAY_SA KS KS_PASS KEY_PASS ADMOB_APP ADMOB_BANNER; do
+            if [ -z "${!v}" ]; then echo "::error::Falta el secreto asociado a $v"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+
+      - name: Análisis y pruebas
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      # La llave nunca toca el repositorio: se reconstruye aquí y se borra con el runner.
+      - name: Preparar la llave de subida
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+        run: |
+          echo "$KS" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          cat > app/android/key.properties <<EOF
+          storeFile=$RUNNER_TEMP/upload-keystore.jks
+          storePassword=$KS_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=${KEY_ALIAS:-upload}
+          EOF
+
+      - name: Compilar el .aab
+        working-directory: app
+        env:
+          API_URL: ${{ env.API_BASE_URL }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+        run: tool/build_release.sh appbundle
+
+      # Sin estos archivos no se pueden leer los fallos de una versión ofuscada.
+      - name: Guardar símbolos y mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: simbolos-${{ github.run_number }}
+          path: |
+            app/build/symbols
+            app/build/app/outputs/mapping/release/mapping.txt
+          retention-days: 90
+
+      - name: Subir a Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_PUBLISH_SA_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          mappingFile: app/build/app/outputs/mapping/release/mapping.txt
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          userFraction: ${{ inputs.status == 'inProgress' && inputs.rollout || '' }}
+
+      - name: Borrar la llave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" app/android/key.properties
