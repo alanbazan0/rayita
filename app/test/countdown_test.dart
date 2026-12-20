@@ -2,6 +2,7 @@ import 'package:calendar_check/core/api.dart';
 import 'package:calendar_check/core/locale.dart';
 import 'package:calendar_check/core/models.dart';
 import 'package:calendar_check/core/providers.dart';
+import 'package:calendar_check/core/push.dart';
 import 'package:calendar_check/core/reminders.dart';
 import 'package:calendar_check/l10n/app_localizations.dart';
 import 'package:calendar_check/screens/countdown_detail_screen.dart';
@@ -108,6 +109,29 @@ class _FakeReminders implements ReminderService {
 
   @override
   Future<void> cancelAll() async {}
+}
+
+class _FakePush implements PushService {
+  _FakePush(this.serverPush);
+
+  final bool serverPush;
+  int registers = 0;
+
+  @override
+  Future<bool> register(Api api, String languageCode) async {
+    registers++;
+    return serverPush;
+  }
+
+  @override
+  Future<void> unregister(Api api) async {}
+}
+
+class _CountingReminders extends _FakeReminders {
+  int cancels = 0;
+
+  @override
+  Future<void> cancelAll() async => cancels++;
 }
 
 void main() {
@@ -409,6 +433,7 @@ void main() {
           overrides: [
             apiProvider.overrideWithValue(api),
             reminderServiceProvider.overrideWithValue(reminders),
+            pushServiceProvider.overrideWithValue(const NoopPushService()),
           ],
           child: testApp(home: const HabitsScreen()),
         ),
@@ -497,6 +522,49 @@ void main() {
     });
   });
 
+  group('push del servidor', () {
+    Future<(_FakePush, _CountingReminders)> load(
+      bool serverPush,
+      List<Habit> items,
+    ) async {
+      final push = _FakePush(serverPush);
+      final reminders = _CountingReminders();
+      final container = ProviderContainer(
+        overrides: [
+          apiProvider.overrideWithValue(_FakeApi(items)),
+          reminderServiceProvider.overrideWithValue(reminders),
+          pushServiceProvider.overrideWithValue(push),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(habitsProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      return (push, reminders);
+    }
+
+    test('con push del servidor se quitan los avisos locales', () async {
+      final (push, reminders) = await load(true, [_countdown()]);
+      expect(push.registers, 1);
+      expect(reminders.cancels, 1);
+      expect(reminders.syncs, 0);
+    });
+
+    test('sin push del servidor quedan los avisos locales', () async {
+      final (push, reminders) = await load(false, [_countdown()]);
+      expect(push.registers, 1);
+      expect(reminders.syncs, 1);
+      expect(reminders.cancels, 0);
+    });
+
+    test(
+      'sin cuentas regresivas pendientes no se registra el teléfono',
+      () async {
+        final (push, _) = await load(true, [_countdown(done: true)]);
+        expect(push.registers, 0);
+      },
+    );
+  });
+
   group('detalle', () {
     Future<(_FakeApi, _FakeReminders)> pumpDetail(
       WidgetTester tester,
@@ -512,6 +580,7 @@ void main() {
           overrides: [
             apiProvider.overrideWithValue(api),
             reminderServiceProvider.overrideWithValue(reminders),
+            pushServiceProvider.overrideWithValue(const NoopPushService()),
           ],
           child: testApp(home: CountdownDetailScreen(habit: habit)),
         ),

@@ -328,14 +328,19 @@ class Api {
   }
 
   /// Registra este teléfono para recibir avisos push (con su zona horaria e idioma).
-  Future<void> registerDevice({
+  /// Devuelve true si el servidor puede enviar push (si no, la app usa avisos locales).
+  Future<bool> registerDevice({
     required String token,
     required String timezone,
     required String languageCode,
-  }) => dio.put(
-    '/device',
-    data: {'token': token, 'timezone': timezone, 'locale': languageCode},
-  );
+  }) async {
+    final res = await dio.put(
+      '/device',
+      data: {'token': token, 'timezone': timezone, 'locale': languageCode},
+    );
+    final data = res.data;
+    return data is Map && data['push'] == true;
+  }
 
   Future<void> unregisterDevice(String token) =>
       dio.delete('/device', data: {'token': token});

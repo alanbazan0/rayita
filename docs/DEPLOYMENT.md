@@ -86,6 +86,16 @@ Para comprobar el envío sin tocar cuentas: *Actions → Operación del servidor
 (correo de prueba con el mailer de producción) y `logs` (errores de envío del servidor). En cPanel →
 **Email Deliverability** deja el dominio con SPF y DKIM válidos.
 
+## Cuentas regresivas: push y cron
+
+- **Push (Firebase).** Proyecto `rayita-db484`, app `com.rayita.app`. Crea una cuenta de servicio
+  (Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada), conviértela con
+  `base64 -i clave.json | tr -d '\n'` y guárdala en el secreto `FCM_SERVICE_ACCOUNT_B64`; luego
+  vuelve a desplegar la API. Sin ese secreto el servidor no envía push y la app usa avisos locales.
+- **Cron.** Los avisos salen del scheduler de Laravel (`reminders:send`, cada minuto). En cPanel →
+  Cron Jobs, una vez por minuto: `/usr/local/bin/php /home/USUARIO/RUTA/artisan schedule:run >> /dev/null 2>&1`.
+  Sin cron no sale ningún aviso del servidor (ni push ni correo).
+
 ## Primer despliegue
 
 1. En cPanel: crea la base MySQL, su usuario (con todos los privilegios) y la cuenta de correo

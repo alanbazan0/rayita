@@ -9,6 +9,7 @@ import 'google_auth.dart';
 import 'window_focus.dart';
 import 'locale.dart';
 import 'models.dart';
+import 'push.dart';
 import 'reminders.dart';
 
 /// Inicio de sesión de Google en Android/iOS (en web se usa el botón oficial).
@@ -107,6 +108,7 @@ class AuthNotifier extends AsyncNotifier<User?> {
   }
 
   Future<void> logout() async {
+    await ref.read(pushServiceProvider).unregister(ref.read(apiProvider));
     try {
       await ref.read(apiProvider).logout();
     } catch (_) {
@@ -147,8 +149,24 @@ class HabitsNotifier extends AsyncNotifier<List<Habit>> {
   String get _languageCode => effectiveLanguageCode(ref.read(localeProvider));
 
   /// Reprograma en el teléfono los avisos de las cuentas regresivas pendientes.
-  Future<void> _syncReminders(List<Habit> habits) =>
-      ref.read(reminderServiceProvider).sync(habits, _languageCode);
+  ///
+  /// Si el servidor puede enviar push, esos avisos bastan y los locales se quitan para no
+  /// duplicarlos; si no (o sin permiso), los locales son el respaldo.
+  Future<void> _syncReminders(List<Habit> habits) async {
+    final reminders = ref.read(reminderServiceProvider);
+    final pending = habits.any((h) => h.isCountdown && !h.isDone);
+    var serverPush = false;
+    if (pending) {
+      serverPush = await ref
+          .read(pushServiceProvider)
+          .register(ref.read(apiProvider), _languageCode);
+    }
+    if (serverPush) {
+      await reminders.cancelAll();
+    } else {
+      await reminders.sync(habits, _languageCode);
+    }
+  }
 
   Future<void> createCountdown(CountdownForm form) async {
     await ref.read(apiProvider).createCountdown(form, _languageCode);

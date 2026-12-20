@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\DeviceToken;
 use App\Models\User;
+use App\Services\Push\FcmPushSender;
+use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -26,6 +28,25 @@ class DeviceTest extends TestCase
         $this->assertDatabaseHas('device_tokens', ['user_id' => $user->id, 'token' => 'tok-1', 'platform' => 'android']);
         $this->assertSame('America/Mexico_City', $user->fresh()->timezone);
         $this->assertSame('en', $user->fresh()->locale);
+    }
+
+    public function test_informa_que_no_hay_push_si_el_servidor_no_tiene_credenciales(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->putJson('/api/device', ['token' => 'tok-1', 'timezone' => 'UTC'])
+            ->assertOk()
+            ->assertJsonPath('push', false);
+    }
+
+    public function test_informa_que_hay_push_si_el_servidor_puede_enviarlo(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $this->app->instance(PushSender::class, new FcmPushSender([]));
+
+        $this->putJson('/api/device', ['token' => 'tok-1', 'timezone' => 'UTC'])
+            ->assertOk()
+            ->assertJsonPath('push', true);
     }
 
     public function test_registrar_dos_veces_no_duplica(): void
