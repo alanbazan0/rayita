@@ -184,7 +184,12 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
                 ),
                 data: (all) {
                   final list = all.where((h) => !h.isCountdown).toList();
-                  final countdowns = sortedCountdowns(all);
+                  // Una sola lista: primero las cuentas regresivas (lo más próximo arriba),
+                  // luego los hábitos.
+                  final items = [...sortedCountdowns(all), ...list];
+                  Widget wide(Habit h) => h.isCountdown
+                      ? _CountdownWideCard(habit: h)
+                      : _HabitWideCard(habit: h);
                   return all.isEmpty
                       ? RefreshIndicator(
                           onRefresh: _onRefresh,
@@ -200,101 +205,96 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
                         )
                       : Column(
                           children: [
-                            if (countdowns.isNotEmpty)
-                              _CountdownStrip(countdowns: countdowns),
-                            if (list.isEmpty)
-                              Expanded(child: _EmptyState(text: l.noHabits))
-                            else ...[
-                              // Resumen y selector de vista quedan fijos: solo se
-                              // desplaza la lista de hábitos.
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  8,
-                                  20,
-                                  0,
-                                ),
-                                child: Column(
-                                  children: [
+                            // Resumen y selector de vista quedan fijos: solo se
+                            // desplaza la lista. El resumen cuenta solo hábitos.
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                              child: Column(
+                                children: [
+                                  if (list.isNotEmpty) ...[
                                     FadeSlideIn(
                                       child: _TodaySummary(habits: list),
                                     ),
                                     const SizedBox(height: 16),
-                                    _SectionTitle(
-                                      title: l.todayLabel,
-                                      action: l.newHabit,
-                                      onAction: () => _addHabit(context, ref),
-                                      view: view,
-                                      onView: ref
-                                          .read(viewModeProvider.notifier)
-                                          .set,
-                                    ),
+                                  ],
+                                  _SectionTitle(
+                                    title: l.todayLabel,
+                                    action: l.newHabit,
+                                    onAction: () => _addHabit(context, ref),
+                                    view: view,
+                                    onView: ref
+                                        .read(viewModeProvider.notifier)
+                                        .set,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: RefreshIndicator(
+                                onRefresh: _onRefresh,
+                                child: ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  // El ícono de cada tarjeta sobresale por arriba: el
+                                  // margen superior evita que el borde de la lista lo corte.
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    26,
+                                    20,
+                                    96,
+                                  ),
+                                  children: [
+                                    if (view == HabitsView.list)
+                                      for (
+                                        var i = 0;
+                                        i < items.length;
+                                        i++
+                                      ) ...[
+                                        FadeSlideIn(
+                                          index: i + 1,
+                                          child: items[i].isCountdown
+                                              ? _CountdownWideCard(
+                                                  habit: items[i],
+                                                )
+                                              : _HabitRow(habit: items[i]),
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ]
+                                    else if (view == HabitsView.wide)
+                                      // Uno por renglón, siempre (también en pantallas
+                                      // anchas): así los palitos tienen todo el ancho.
+                                      for (
+                                        var i = 0;
+                                        i < items.length;
+                                        i++
+                                      ) ...[
+                                        FadeSlideIn(
+                                          index: i + 1,
+                                          child: wide(items[i]),
+                                        ),
+                                        const SizedBox(height: 14),
+                                      ]
+                                    else
+                                      LayoutBuilder(
+                                        builder: (context, c) => _EqualRows(
+                                          count: items.length,
+                                          cols: (c.maxWidth / 170)
+                                              .floor()
+                                              .clamp(2, 6),
+                                          gap: 14,
+                                          rowGap: 24,
+                                          builder: (i) => FadeSlideIn(
+                                            index: i + 1,
+                                            child: items[i].isCountdown
+                                                ? CountdownCard(habit: items[i])
+                                                : _HabitCard(habit: items[i]),
+                                          ),
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ),
-                              Expanded(
-                                child: RefreshIndicator(
-                                  onRefresh: _onRefresh,
-                                  child: ListView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    // El ícono de cada tarjeta sobresale por arriba: el
-                                    // margen superior evita que el borde de la lista lo corte.
-                                    padding: const EdgeInsets.fromLTRB(
-                                      20,
-                                      26,
-                                      20,
-                                      96,
-                                    ),
-                                    children: [
-                                      if (view == HabitsView.list)
-                                        for (
-                                          var i = 0;
-                                          i < list.length;
-                                          i++
-                                        ) ...[
-                                          FadeSlideIn(
-                                            index: i + 1,
-                                            child: _HabitRow(habit: list[i]),
-                                          ),
-                                          const SizedBox(height: 12),
-                                        ]
-                                      else if (view == HabitsView.wide)
-                                        // Un hábito por renglón, siempre (también en pantallas
-                                        // anchas): así los palitos tienen todo el ancho.
-                                        for (
-                                          var i = 0;
-                                          i < list.length;
-                                          i++
-                                        ) ...[
-                                          FadeSlideIn(
-                                            index: i + 1,
-                                            child: _HabitWideCard(
-                                              habit: list[i],
-                                            ),
-                                          ),
-                                          const SizedBox(height: 14),
-                                        ]
-                                      else
-                                        LayoutBuilder(
-                                          builder: (context, c) => _EqualRows(
-                                            count: list.length,
-                                            cols: (c.maxWidth / 170)
-                                                .floor()
-                                                .clamp(2, 6),
-                                            gap: 14,
-                                            rowGap: 24,
-                                            builder: (i) => FadeSlideIn(
-                                              index: i + 1,
-                                              child: _HabitCard(habit: list[i]),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ],
                         );
                 },
@@ -408,37 +408,96 @@ List<Habit> sortedCountdowns(List<Habit> all) {
   return list;
 }
 
-/// Tira horizontal fija bajo el título con las cuentas regresivas.
-class _CountdownStrip extends StatelessWidget {
-  const _CountdownStrip({required this.countdowns});
+/// Una cuenta regresiva comparte lista y estilo con los hábitos, pero se distingue: la esquina
+/// grande va abajo a la derecha (los hábitos la llevan arriba), lleva un reloj de arena y la
+/// etiqueta "Cuenta regresiva", y muestra los días que faltan en lugar de la racha.
+const _countdownRadius = BorderRadius.only(
+  topLeft: Radius.circular(14),
+  topRight: Radius.circular(14),
+  bottomLeft: Radius.circular(14),
+  bottomRight: Radius.circular(56),
+);
 
-  final List<Habit> countdowns;
+/// Gris azulado de una cuenta regresiva ya hecha.
+const _countdownDoneColor = Color(0xFF8E99AB);
+
+BoxDecoration _countdownDecoration(Color color) => BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color.lerp(color, Colors.white, 0.28)!, color],
+  ),
+  borderRadius: _countdownRadius,
+  boxShadow: [
+    BoxShadow(
+      color: color.withValues(alpha: 0.35),
+      blurRadius: 20,
+      offset: const Offset(0, 10),
+    ),
+  ],
+);
+
+/// Qué tanto del plazo ha pasado (0 = recién creada, 1 = llegó la fecha).
+double _countdownFraction(Habit h, DateTime now) {
+  final target = h.targetDay;
+  final created = h.createdAt;
+  if (h.isDone || target == null || created == null) return h.isDone ? 1 : 0;
+  final start = DateTime(created.year, created.month, created.day);
+  final today = DateTime(now.year, now.month, now.day);
+  final total = target.difference(start).inDays;
+  if (total <= 0) return 1;
+  return (today.difference(start).inDays / total).clamp(0.0, 1.0);
+}
+
+/// Número grande y su unidad: "29" + "días restantes", "¡Es hoy!", "Venció hace 2 días" o "Hecha".
+({String big, String? unit, bool number}) _countdownHeadline(
+  AppLocalizations l,
+  Habit h,
+  int left,
+) {
+  if (h.isDone) return (big: l.countdownDoneLabel, unit: null, number: false);
+  if (left < 0) {
+    return (big: l.countdownOverdue(-left), unit: null, number: false);
+  }
+  if (left == 0) return (big: l.countdownToday, unit: null, number: false);
+  return (big: '$left', unit: l.daysLeftNumber(left), number: true);
+}
+
+void _openCountdown(BuildContext context, Habit habit) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => CountdownDetailScreen(habit: habit),
+    ),
+  );
+}
+
+/// Etiqueta "⌛ Cuenta regresiva" que marca a la tarjeta como distinta de un hábito.
+class _CountdownPill extends StatelessWidget {
+  const _CountdownPill();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+          const Icon(Icons.hourglass_bottom, size: 11, color: Colors.white),
+          const SizedBox(width: 3),
+          Flexible(
             child: Text(
-              context.l10n.countdownsSection,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              context.l10n.addMenuCountdown,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
                 fontWeight: FontWeight.w800,
-                color: AppColors.muted,
+                fontSize: 10,
               ),
-            ),
-          ),
-          SizedBox(
-            height: 92,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: countdowns.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, i) => CountdownCard(habit: countdowns[i]),
             ),
           ),
         ],
@@ -447,7 +506,35 @@ class _CountdownStrip extends StatelessWidget {
   }
 }
 
-/// Tarjeta compacta de una cuenta regresiva: nombre y días que faltan.
+/// Círculo blanco con el reloj de arena (el ícono de una cuenta regresiva).
+class _CountdownBadge extends StatelessWidget {
+  const _CountdownBadge({required this.color, this.size = 46});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.45),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Icon(Icons.hourglass_bottom, color: color, size: size * 0.5),
+    );
+  }
+}
+
+/// Tarjeta de una cuenta regresiva en la cuadrícula (misma forma que la de un hábito).
 class CountdownCard extends StatelessWidget {
   const CountdownCard({super.key, required this.habit});
 
@@ -456,85 +543,272 @@ class CountdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final left = habit.daysLeft(DateTime.now()) ?? 0;
-    final done = habit.isDone;
-    // Pocos días: se resalta con el color del hábito relleno.
-    final urgent = !done && left <= 7;
-    final color = habit.displayColor;
-    final fg = urgent ? Colors.white : AppColors.ink;
-    final headline = done
-        ? l.countdownDoneLabel
-        : left < 0
-        ? l.countdownOverdue(-left)
-        : left == 0
-        ? l.countdownToday
-        : '$left';
-    return Semantics(
-      button: true,
-      label: '${habit.name}, $headline',
+    final locale = Localizations.localeOf(context).toString();
+    final now = DateTime.now();
+    final left = habit.daysLeft(now) ?? 0;
+    final color = habit.isDone ? _countdownDoneColor : habit.displayColor;
+    final head = _countdownHeadline(l, habit, left);
+    final target = habit.targetDay;
+    const badge = 46.0;
+
+    final card = Container(
+      decoration: _countdownDecoration(color),
       child: Material(
-        color: urgent ? color : color.withValues(alpha: done ? 0.06 : 0.12),
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CountdownDetailScreen(habit: habit),
-            ),
-          ),
-          child: SizedBox(
-            width: 150,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    habit.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: fg,
-                      fontWeight: FontWeight.w700,
-                      decoration: done ? TextDecoration.lineThrough : null,
-                    ),
+        color: Colors.transparent,
+        borderRadius: _countdownRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned(
+              left: -18,
+              top: -56,
+              child: IgnorePointer(
+                child: Container(
+                  width: 108,
+                  height: 108,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.16),
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 14 + badge + 6,
+              right: 10,
+              child: const IgnorePointer(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _CountdownPill(),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () => _openCountdown(context, habit),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 34),
+                    Text(
+                      habit.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        height: 1.15,
+                        decoration: habit.isDone
+                            ? TextDecoration.lineThrough
+                            : null,
+                        decorationColor: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: LinearProgressIndicator(
+                        value: _countdownFraction(habit, now),
+                        minHeight: 8,
+                        color: Colors.white,
+                        backgroundColor: Colors.white.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    if (target != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        l.countdownDueOn(
+                          DateFormat.MMMd(locale).format(target),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                head.big,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: head.number ? 26 : 15,
+                                  height: 1,
+                                ),
+                              ),
+                              if (head.unit != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  head.unit!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        card,
+        Positioned(
+          top: -badge * 0.29,
+          left: 14,
+          child: IgnorePointer(child: _CountdownBadge(color: color)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tarjeta de una cuenta regresiva a lo ancho (vistas "ancha" y "lista").
+class _CountdownWideCard extends StatelessWidget {
+  const _CountdownWideCard({required this.habit});
+
+  final Habit habit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final now = DateTime.now();
+    final left = habit.daysLeft(now) ?? 0;
+    final color = habit.isDone ? _countdownDoneColor : habit.displayColor;
+    final head = _countdownHeadline(l, habit, left);
+    final target = habit.targetDay;
+
+    return Container(
+      decoration: _countdownDecoration(color),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: _countdownRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openCountdown(context, habit),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 18, 22),
+            child: Row(
+              children: [
+                _CountdownBadge(color: color, size: 52),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          headline,
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: _CountdownPill(),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        habit.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 17,
+                          decoration: habit.isDone
+                              ? TextDecoration.lineThrough
+                              : null,
+                          decorationColor: Colors.white,
+                        ),
+                      ),
+                      if (target != null) ...[
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: LinearProgressIndicator(
+                            value: _countdownFraction(habit, now),
+                            minHeight: 8,
+                            color: Colors.white,
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.28,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l.countdownDueOn(
+                            DateFormat.yMMMd(locale).format(target),
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: fg,
-                            fontSize: left > 0 && !done ? 30 : 16,
-                            fontWeight: FontWeight.w800,
-                            height: 1.1,
-                          ),
-                        ),
-                      ),
-                      if (!done && left > 0) ...[
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l.daysLeftNumber(left),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: fg.withValues(alpha: 0.85),
-                              fontSize: 12,
-                            ),
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
                           ),
                         ),
                       ],
                     ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 96),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        head.big,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: head.number ? 34 : 15,
+                          height: 1,
+                        ),
+                      ),
+                      if (head.unit != null)
+                        Text(
+                          head.unit!,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),

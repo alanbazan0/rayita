@@ -442,28 +442,33 @@ void main() {
       return (api, reminders);
     }
 
-    testWidgets('muestra la tira de cuentas regresivas con sus días', (
-      tester,
-    ) async {
-      await pumpHome(tester, [
-        const Habit(id: 1, name: 'Leer'),
-        _countdown(inDays: 3),
-      ]);
-      expect(find.text('Cuentas regresivas'), findsOneWidget);
-      expect(find.text('Cancelar Netflix'), findsOneWidget);
-      expect(find.text('días restantes'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      // El hábito normal sigue en su lista.
-      expect(find.text('Leer'), findsOneWidget);
-    });
+    testWidgets(
+      'comparten lista con los hábitos y se distinguen por su etiqueta',
+      (tester) async {
+        await pumpHome(tester, [
+          const Habit(id: 1, name: 'Leer'),
+          _countdown(inDays: 3),
+        ]);
+        expect(find.text('Cancelar Netflix'), findsOneWidget);
+        expect(find.text('días restantes'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.byIcon(Icons.hourglass_bottom), findsWidgets);
+        // El hábito normal sigue en la misma lista, después de la cuenta regresiva.
+        expect(find.text('Leer'), findsOneWidget);
+        final countdownY = tester.getTopLeft(find.text('Cancelar Netflix')).dy;
+        final habitY = tester.getTopLeft(find.text('Leer')).dy;
+        final sameRow = (countdownY - habitY).abs() < 40;
+        expect(sameRow || countdownY < habitY, isTrue);
+      },
+    );
 
     testWidgets('las cuentas regresivas no cuentan en el resumen de hoy', (
       tester,
     ) async {
       await pumpHome(tester, [_countdown()]);
-      // Solo hay una cuenta regresiva: no hay hábitos ni "Hoy".
       expect(find.text('Cancelar Netflix'), findsOneWidget);
-      expect(find.text('Hoy'), findsNothing);
+      // Sin hábitos no hay resumen de "Cumplidos hoy".
+      expect(find.text('Cumplidos hoy'), findsNothing);
     });
 
     testWidgets('sin ninguna muestra el estado vacío y sin tira', (
@@ -490,6 +495,29 @@ void main() {
       expect(find.text('¡Es hoy!'), findsOneWidget);
       expect(find.text('Venció hace 2 días'), findsOneWidget);
       expect(find.text('Hecha'), findsOneWidget);
+    });
+
+    testWidgets('se ven bien en las tres vistas, sin desbordes', (
+      tester,
+    ) async {
+      await pumpHome(tester, [
+        const Habit(id: 1, name: 'Leer'),
+        _countdown(id: 2, name: 'Cancelar un servicio con un nombre muy largo'),
+        _countdown(id: 3, name: 'Hoy', inDays: 0),
+        _countdown(id: 4, name: 'Vieja', inDays: -2),
+        _countdown(id: 5, name: 'Lista', done: true),
+      ]);
+      for (final tooltip in [
+        'Vista de lista',
+        'Vista de tarjetas anchas',
+        'Vista de tarjetas bajas',
+      ]) {
+        await tester.tap(find.byTooltip(tooltip));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: tooltip);
+        expect(find.text('¡Es hoy!'), findsOneWidget, reason: tooltip);
+        expect(find.text('Hecha'), findsOneWidget, reason: tooltip);
+      }
     });
 
     testWidgets('el + ofrece hábito o cuenta regresiva', (tester) async {
