@@ -32,6 +32,11 @@ class User extends Authenticatable
         return $this->hasMany(Habit::class);
     }
 
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
     public function purchases(): HasMany
     {
         return $this->hasMany(Purchase::class);

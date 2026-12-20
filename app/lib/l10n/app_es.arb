@@ -338,5 +338,133 @@
   "webLockedBody": "Esta versión web está disponible para las cuentas que compraron «Quitar anuncios» en la app de Android. Cómpralo allí y vuelve a entrar con la misma cuenta.",
   "webWelcomeSubtitle": "La versión web es para quienes quitaron los anuncios en la app de Android. Entra con tu cuenta.",
   "webLockedPlay": "Abrir en Google Play",
-  "webLockedRefresh": "Ya lo compré, actualizar"
+  "webLockedRefresh": "Ya lo compré, actualizar",
+  "newCountdown": "Nueva cuenta regresiva",
+  "editCountdown": "Editar cuenta regresiva",
+  "addMenuTitle": "¿Qué quieres crear?",
+  "addMenuHabit": "Hábito",
+  "addMenuHabitHint": "Se marca cada día y suma rachas",
+  "addMenuCountdown": "Cuenta regresiva",
+  "addMenuCountdownHint": "Cuenta los días hacia una fecha y te avisa",
+  "countdownsSection": "Cuentas regresivas",
+  "countdownNameLabel": "Nombre (ej. Cancelar Netflix)",
+  "countdownDate": "Fecha objetivo",
+  "countdownInDays": "En {n} días",
+  "@countdownInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownRemind": "Avisarme",
+  "remindBefore": "{n, plural, =0{El mismo día} =1{1 día antes} other{{n} días antes}}",
+  "@remindBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "remindOther": "Otro…",
+  "remindCustomTitle": "¿Cuántos días antes?",
+  "remindCustomLabel": "Días",
+  "remindTime": "Hora del aviso",
+  "remindEmail": "Avisarme también por correo",
+  "validationCountdownDate": "Elige una fecha de hoy o posterior.",
+  "validationRemindDays": "Escribe un número de 0 a 365.",
+  "daysLeftNumber": "{n, plural, =1{día restante} other{días restantes}}",
+  "@daysLeftNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownToday": "¡Es hoy!",
+  "countdownOverdue": "Venció hace {n, plural, =1{1 día} other{{n} días}}",
+  "@countdownOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownDoneLabel": "Hecha",
+  "countdownDueOn": "Vence el {date}",
+  "@countdownDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownStartedOn": "Inició el {date}",
+  "@countdownStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminders": "Avisos",
+  "countdownNoReminders": "Sin avisos",
+  "markDone": "Ya lo hice",
+  "reopen": "Reabrir",
+  "postponeDays": "Posponer {n} días",
+  "@postponeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountdownTitle": "¿Eliminar cuenta regresiva?",
+  "deleteCountdownBody": "Se borrará \"{name}\" y sus avisos.",
+  "@deleteCountdownBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleToday": "{name}: ¡es hoy!",
+  "@reminderTitleToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleOne": "{name}: falta 1 día",
+  "@reminderTitleOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleMany": "{name}: faltan {count} días",
+  "@reminderTitleMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderBodyDue": "Vence el {date}.",
+  "@reminderBodyDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodyToday": "Hoy es la fecha límite.",
+  "reminderChannelName": "Cuentas regresivas",
+  "reminderChannelDesc": "Avisos antes de la fecha de tus cuentas regresivas",
+  "notificationsDenied": "Activa las notificaciones de Rayita en los ajustes del teléfono para recibir los avisos."
 }

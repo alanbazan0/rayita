@@ -280,6 +280,66 @@ class Api {
 
   Future<void> deleteHabit(int id) => dio.delete('/habits/$id');
 
+  /// Datos comunes de una cuenta regresiva: el día y la zona horaria locales hacen que
+  /// el servidor valide la fecha y mande los avisos a la hora del usuario.
+  Map<String, Object?> _countdownData(CountdownForm f, String languageCode) => {
+    'name': f.name,
+    'color': f.color,
+    'icon': f.icon,
+    'target_date': f.targetDate,
+    'remind_days': f.remindDays,
+    'remind_time': f.remindTime,
+    'remind_email': f.remindEmail,
+    'today': formatDay(DateTime.now()),
+    'locale': languageCode,
+  };
+
+  Future<Habit> createCountdown(CountdownForm form, String languageCode) async {
+    final res = await dio.post(
+      '/habits',
+      data: {'kind': 'countdown', ..._countdownData(form, languageCode)},
+    );
+    return Habit.fromJson(res.data['data'] as Map<String, dynamic>);
+  }
+
+  Future<Habit> updateCountdown(
+    int id,
+    CountdownForm form,
+    String languageCode,
+  ) async {
+    final res = await dio.put(
+      '/habits/$id',
+      data: _countdownData(form, languageCode),
+    );
+    return Habit.fromJson(res.data['data'] as Map<String, dynamic>);
+  }
+
+  /// Marca una cuenta regresiva como hecha (o la reabre) o cambia su fecha (posponer).
+  Future<Habit> patchCountdown(int id, {bool? done, String? targetDate}) async {
+    final res = await dio.put(
+      '/habits/$id',
+      data: {
+        'done': ?done,
+        'target_date': ?targetDate,
+        'today': formatDay(DateTime.now()),
+      },
+    );
+    return Habit.fromJson(res.data['data'] as Map<String, dynamic>);
+  }
+
+  /// Registra este teléfono para recibir avisos push (con su zona horaria e idioma).
+  Future<void> registerDevice({
+    required String token,
+    required String timezone,
+    required String languageCode,
+  }) => dio.put(
+    '/device',
+    data: {'token': token, 'timezone': timezone, 'locale': languageCode},
+  );
+
+  Future<void> unregisterDevice(String token) =>
+      dio.delete('/device', data: {'token': token});
+
   Future<List<HabitLog>> logs(int habitId, String month) async {
     final res = await dio.get(
       '/logs',

@@ -41,6 +41,7 @@ class HabitLogController extends Controller
     public function upsert(StoreHabitLogRequest $request, Habit $habit, string $date): JsonResponse
     {
         abort_unless($habit->user_id === $request->user()->id, 404);
+        $this->rejectCountdown($habit);
 
         if (! $habit->isActiveOn($date)) {
             throw ValidationException::withMessages([
@@ -65,5 +66,15 @@ class HabitLogController extends Controller
         $habit->logs()->where('date', $date)->delete();
 
         return response()->json(null, 204);
+    }
+
+    /** Una cuenta regresiva no se marca día a día. */
+    private function rejectCountdown(Habit $habit): void
+    {
+        if ($habit->isCountdown()) {
+            throw ValidationException::withMessages([
+                'habit' => __('Una cuenta regresiva no se marca por día.'),
+            ]);
+        }
     }
 }

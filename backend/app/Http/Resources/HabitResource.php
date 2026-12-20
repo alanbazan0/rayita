@@ -21,6 +21,12 @@ class HabitResource extends JsonResource
             'goal_start' => $this->goal_start?->toDateString(),
             'goal_end' => $this->goal_end?->toDateString(),
             'goal_on_fail' => $this->goal_days ? ($this->goal_on_fail ?? 'reset') : null,
+            'kind' => $this->kind ?? 'habit',
+            'target_date' => $this->target_date?->toDateString(),
+            'remind_days' => $this->when($this->isCountdown(), fn () => $this->remind_days ?? []),
+            'remind_time' => $this->when($this->isCountdown(), fn () => $this->remind_time ?? '09:00'),
+            'remind_email' => $this->when($this->isCountdown(), fn () => (bool) $this->remind_email),
+            'completed_at' => $this->completed_at,
             'created_at' => $this->created_at,
         ];
     }

@@ -628,4 +628,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webLockedRefresh => 'I already bought it, refresh';
+
+  @override
+  String get newCountdown => 'New countdown';
+
+  @override
+  String get editCountdown => 'Edit countdown';
+
+  @override
+  String get addMenuTitle => 'What do you want to create?';
+
+  @override
+  String get addMenuHabit => 'Habit';
+
+  @override
+  String get addMenuHabitHint => 'Checked off every day, builds streaks';
+
+  @override
+  String get addMenuCountdown => 'Countdown';
+
+  @override
+  String get addMenuCountdownHint =>
+      'Counts the days to a date and reminds you';
+
+  @override
+  String get countdownsSection => 'Countdowns';
+
+  @override
+  String get countdownNameLabel => 'Name (e.g. Cancel Netflix)';
+
+  @override
+  String get countdownDate => 'Target date';
+
+  @override
+  String countdownInDays(int n) {
+    return 'In $n days';
+  }
+
+  @override
+  String get countdownRemind => 'Remind me';
+
+  @override
+  String remindBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days before',
+      one: '1 day before',
+      zero: 'On the day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindOther => 'Other…';
+
+  @override
+  String get remindCustomTitle => 'How many days before?';
+
+  @override
+  String get remindCustomLabel => 'Days';
+
+  @override
+  String get remindTime => 'Reminder time';
+
+  @override
+  String get remindEmail => 'Also remind me by email';
+
+  @override
+  String get validationCountdownDate => 'Pick today or a later date.';
+
+  @override
+  String get validationRemindDays => 'Enter a number from 0 to 365.';
+
+  @override
+  String daysLeftNumber(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'days left',
+      one: 'day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownToday => 'It\'s today!';
+
+  @override
+  String countdownOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return 'Overdue by $_temp0';
+  }
+
+  @override
+  String get countdownDoneLabel => 'Done';
+
+  @override
+  String countdownDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String countdownStartedOn(String date) {
+    return 'Started on $date';
+  }
+
+  @override
+  String get countdownReminders => 'Reminders';
+
+  @override
+  String get countdownNoReminders => 'No reminders';
+
+  @override
+  String get markDone => 'Mark as done';
+
+  @override
+  String get reopen => 'Reopen';
+
+  @override
+  String postponeDays(int n) {
+    return 'Postpone $n days';
+  }
+
+  @override
+  String get deleteCountdownTitle => 'Delete countdown?';
+
+  @override
+  String deleteCountdownBody(String name) {
+    return '\"$name\" and its reminders will be deleted.';
+  }
+
+  @override
+  String reminderTitleToday(String name) {
+    return '$name: it\'s today!';
+  }
+
+  @override
+  String reminderTitleOne(String name) {
+    return '$name: 1 day left';
+  }
+
+  @override
+  String reminderTitleMany(String name, int count) {
+    return '$name: $count days left';
+  }
+
+  @override
+  String reminderBodyDue(String date) {
+    return 'Due on $date.';
+  }
+
+  @override
+  String get reminderBodyToday => 'Today is the deadline.';
+
+  @override
+  String get reminderChannelName => 'Countdowns';
+
+  @override
+  String get reminderChannelDesc =>
+      'Reminders before the date of your countdowns';
+
+  @override
+  String get notificationsDenied =>
+      'Turn on Rayita\'s notifications in your phone settings to get reminders.';
 }

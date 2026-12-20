@@ -83,12 +83,46 @@ class Habit {
     this.goalStart,
     this.goalEnd,
     this.goalOnFail,
+    this.kind = 'habit',
+    this.targetDate,
+    this.remindDays = const [],
+    this.remindTime = '09:00',
+    this.remindEmail = false,
+    this.completedAt,
   });
 
   final int id;
   final String name;
   final String? color;
   final String? icon;
+
+  /// 'habit' (se marca cada día) o 'countdown' (cuenta regresiva hacia una fecha).
+  final String kind;
+
+  /// Solo en cuentas regresivas: fecha objetivo (AAAA-MM-DD), avisos (días antes,
+  /// 0 = el mismo día), hora local del aviso (HH:MM), correo opcional y cuándo se
+  /// marcó como hecha.
+  final String? targetDate;
+  final List<int> remindDays;
+  final String remindTime;
+  final bool remindEmail;
+  final DateTime? completedAt;
+
+  bool get isCountdown => kind == 'countdown';
+  bool get isDone => completedAt != null;
+
+  /// Fecha objetivo como día local (sin hora); null si no es cuenta regresiva.
+  DateTime? get targetDay {
+    final t = DateTime.tryParse(targetDate ?? '');
+    return t == null ? null : DateTime(t.year, t.month, t.day);
+  }
+
+  /// Días que faltan para la fecha objetivo (0 = hoy, negativo = ya venció).
+  int? daysLeft(DateTime now) {
+    final t = targetDay;
+    if (t == null) return null;
+    return t.difference(DateTime(now.year, now.month, now.day)).inDays;
+  }
 
   /// Días de la semana en que aplica el hábito (ISO: 1 = lunes … 7 = domingo).
   final List<int> activeDays;
@@ -119,6 +153,14 @@ class Habit {
     goalStart: j['goal_start'] as String?,
     goalEnd: j['goal_end'] as String?,
     goalOnFail: j['goal_on_fail'] as String?,
+    kind: j['kind'] as String? ?? 'habit',
+    targetDate: j['target_date'] as String?,
+    remindDays:
+        (j['remind_days'] as List?)?.map((e) => e as int).toList() ?? const [],
+    remindTime: j['remind_time'] as String? ?? '09:00',
+    remindEmail: j['remind_email'] == true,
+    completedAt: DateTime.tryParse(j['completed_at'] as String? ?? '')
+        ?.toLocal(),
   );
 
   /// Color del hábito; si no tiene, uno por defecto.
@@ -141,6 +183,27 @@ class GoalForm {
   final String? start;
   final String? end;
   final String onFail; // 'reset' | 'accumulate'
+}
+
+/// Cuenta regresiva elegida en el formulario.
+class CountdownForm {
+  const CountdownForm({
+    required this.name,
+    required this.color,
+    required this.targetDate,
+    required this.remindDays,
+    this.icon,
+    this.remindTime = '09:00',
+    this.remindEmail = false,
+  });
+
+  final String name;
+  final String color;
+  final String? icon;
+  final String targetDate; // AAAA-MM-DD
+  final List<int> remindDays;
+  final String remindTime; // HH:MM
+  final bool remindEmail;
 }
 
 /// Avance de la meta que calcula el servidor.

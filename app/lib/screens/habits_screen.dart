@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,15 +10,18 @@ import '../core/habit_icons.dart';
 import '../core/locale.dart';
 import '../core/models.dart';
 import '../core/providers.dart';
+import '../core/reminders.dart';
 import '../core/theme.dart';
 import '../core/view_mode.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/tally_logo.dart';
+import '../widgets/countdown_dialog.dart';
 import '../widgets/habit_dialog.dart';
 import '../widgets/language_button.dart';
 import '../widgets/tally_marks.dart';
 import '../widgets/ui.dart';
 import 'account_screen.dart';
+import 'countdown_detail_screen.dart';
 import 'habit_detail_screen.dart';
 import '../widgets/toast.dart';
 
@@ -85,6 +89,24 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Tocar un aviso abre la cuenta regresiva correspondiente.
+    ref.listen<int?>(openHabitRequestProvider, (_, id) {
+      if (id == null) return;
+      ref.read(openHabitRequestProvider.notifier).clear();
+      final h = ref
+          .read(habitsProvider)
+          .value
+          ?.where((x) => x.id == id)
+          .firstOrNull;
+      if (h == null) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => h.isCountdown
+              ? CountdownDetailScreen(habit: h)
+              : HabitDetailScreen(habit: h),
+        ),
+      );
+    });
     final habits = ref.watch(habitsProvider);
     final view = ref.watch(viewModeProvider);
     final l = context.l10n;
@@ -95,7 +117,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
 
     return Scaffold(
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _addHabit(context, ref),
+        onPressed: () => _addMenu(context, ref),
         tooltip: l.newHabit,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -160,95 +182,122 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
                     ],
                   ),
                 ),
-                data: (list) => list.isEmpty
-                    ? RefreshIndicator(
-                        onRefresh: _onRefresh,
-                        child: LayoutBuilder(
-                          builder: (context, c) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: SizedBox(
-                              height: c.maxHeight,
-                              child: _EmptyState(text: l.noHabits),
-                            ),
-                          ),
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          // Resumen y selector de vista quedan fijos: solo se
-                          // desplaza la lista de hábitos.
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                            child: Column(
-                              children: [
-                                FadeSlideIn(child: _TodaySummary(habits: list)),
-                                const SizedBox(height: 16),
-                                _SectionTitle(
-                                  title: l.todayLabel,
-                                  action: l.newHabit,
-                                  onAction: () => _addHabit(context, ref),
-                                  view: view,
-                                  onView: ref
-                                      .read(viewModeProvider.notifier)
-                                      .set,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: RefreshIndicator(
-                              onRefresh: _onRefresh,
-                              child: ListView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                // El ícono de cada tarjeta sobresale por arriba: el
-                                // margen superior evita que el borde de la lista lo corte.
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  26,
-                                  20,
-                                  96,
-                                ),
-                                children: [
-                                  if (view == HabitsView.list)
-                                    for (var i = 0; i < list.length; i++) ...[
-                                      FadeSlideIn(
-                                        index: i + 1,
-                                        child: _HabitRow(habit: list[i]),
-                                      ),
-                                      const SizedBox(height: 12),
-                                    ]
-                                  else if (view == HabitsView.wide)
-                                    // Un hábito por renglón, siempre (también en pantallas
-                                    // anchas): así los palitos tienen todo el ancho.
-                                    for (var i = 0; i < list.length; i++) ...[
-                                      FadeSlideIn(
-                                        index: i + 1,
-                                        child: _HabitWideCard(habit: list[i]),
-                                      ),
-                                      const SizedBox(height: 14),
-                                    ]
-                                  else
-                                    LayoutBuilder(
-                                      builder: (context, c) => _EqualRows(
-                                        count: list.length,
-                                        cols: (c.maxWidth / 170).floor().clamp(
-                                          2,
-                                          6,
-                                        ),
-                                        gap: 14,
-                                        rowGap: 24,
-                                        builder: (i) => FadeSlideIn(
-                                          index: i + 1,
-                                          child: _HabitCard(habit: list[i]),
-                                        ),
-                                      ),
-                                    ),
-                                ],
+                data: (all) {
+                  final list = all.where((h) => !h.isCountdown).toList();
+                  final countdowns = sortedCountdowns(all);
+                  return all.isEmpty
+                      ? RefreshIndicator(
+                          onRefresh: _onRefresh,
+                          child: LayoutBuilder(
+                            builder: (context, c) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: SizedBox(
+                                height: c.maxHeight,
+                                child: _EmptyState(text: l.noHabits),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        )
+                      : Column(
+                          children: [
+                            if (countdowns.isNotEmpty)
+                              _CountdownStrip(countdowns: countdowns),
+                            if (list.isEmpty)
+                              Expanded(child: _EmptyState(text: l.noHabits))
+                            else ...[
+                              // Resumen y selector de vista quedan fijos: solo se
+                              // desplaza la lista de hábitos.
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  0,
+                                ),
+                                child: Column(
+                                  children: [
+                                    FadeSlideIn(
+                                      child: _TodaySummary(habits: list),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    _SectionTitle(
+                                      title: l.todayLabel,
+                                      action: l.newHabit,
+                                      onAction: () => _addHabit(context, ref),
+                                      view: view,
+                                      onView: ref
+                                          .read(viewModeProvider.notifier)
+                                          .set,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: RefreshIndicator(
+                                  onRefresh: _onRefresh,
+                                  child: ListView(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    // El ícono de cada tarjeta sobresale por arriba: el
+                                    // margen superior evita que el borde de la lista lo corte.
+                                    padding: const EdgeInsets.fromLTRB(
+                                      20,
+                                      26,
+                                      20,
+                                      96,
+                                    ),
+                                    children: [
+                                      if (view == HabitsView.list)
+                                        for (
+                                          var i = 0;
+                                          i < list.length;
+                                          i++
+                                        ) ...[
+                                          FadeSlideIn(
+                                            index: i + 1,
+                                            child: _HabitRow(habit: list[i]),
+                                          ),
+                                          const SizedBox(height: 12),
+                                        ]
+                                      else if (view == HabitsView.wide)
+                                        // Un hábito por renglón, siempre (también en pantallas
+                                        // anchas): así los palitos tienen todo el ancho.
+                                        for (
+                                          var i = 0;
+                                          i < list.length;
+                                          i++
+                                        ) ...[
+                                          FadeSlideIn(
+                                            index: i + 1,
+                                            child: _HabitWideCard(
+                                              habit: list[i],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 14),
+                                        ]
+                                      else
+                                        LayoutBuilder(
+                                          builder: (context, c) => _EqualRows(
+                                            count: list.length,
+                                            cols: (c.maxWidth / 170)
+                                                .floor()
+                                                .clamp(2, 6),
+                                            gap: 14,
+                                            rowGap: 24,
+                                            builder: (i) => FadeSlideIn(
+                                              index: i + 1,
+                                              child: _HabitCard(habit: list[i]),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                },
               ),
             ),
             // Un solo banner discreto, sobre la barra inferior y fuera de la lista.
@@ -259,6 +308,72 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
         ),
       ),
     );
+  }
+
+  /// "+": elegir entre un hábito (se marca cada día) y una cuenta regresiva (hacia una fecha).
+  Future<void> _addMenu(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l.addMenuTitle,
+                  style: Theme.of(ctx).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.check_circle_outline),
+              title: Text(l.addMenuHabit),
+              subtitle: Text(l.addMenuHabitHint),
+              onTap: () => Navigator.pop(ctx, 'habit'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.hourglass_bottom),
+              title: Text(l.addMenuCountdown),
+              subtitle: Text(l.addMenuCountdownHint),
+              onTap: () => Navigator.pop(ctx, 'countdown'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    if (choice == 'habit') {
+      await _addHabit(context, ref);
+    } else if (choice == 'countdown') {
+      await _addCountdown(context, ref);
+    }
+  }
+
+  Future<void> _addCountdown(BuildContext context, WidgetRef ref) async {
+    final result = await showCountdownDialog(context);
+    if (result == null) return;
+    try {
+      await ref.read(habitsProvider.notifier).createCountdown(result);
+      // Primer aviso: es el momento natural de pedir el permiso de notificaciones.
+      final granted = await ref
+          .read(reminderServiceProvider)
+          .requestPermission();
+      if (!granted && context.mounted && !kIsWeb) {
+        ScaffoldMessenger.of(context).toast(context.l10n.notificationsDenied);
+      }
+      ref.invalidate(habitsProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
+      }
+    }
   }
 
   Future<void> _addHabit(BuildContext context, WidgetRef ref) async {
@@ -280,6 +395,151 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen>
             .toast(errorMessage(e, context.l10n), kind: ToastKind.error);
       }
     }
+  }
+}
+
+/// Cuentas regresivas: las pendientes primero (la fecha más próxima arriba) y al final las hechas.
+List<Habit> sortedCountdowns(List<Habit> all) {
+  final list = all.where((h) => h.isCountdown).toList();
+  list.sort((a, b) {
+    if (a.isDone != b.isDone) return a.isDone ? 1 : -1;
+    return (a.targetDate ?? '').compareTo(b.targetDate ?? '');
+  });
+  return list;
+}
+
+/// Tira horizontal fija bajo el título con las cuentas regresivas.
+class _CountdownStrip extends StatelessWidget {
+  const _CountdownStrip({required this.countdowns});
+
+  final List<Habit> countdowns;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+            child: Text(
+              context.l10n.countdownsSection,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: countdowns.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => CountdownCard(habit: countdowns[i]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta compacta de una cuenta regresiva: nombre y días que faltan.
+class CountdownCard extends StatelessWidget {
+  const CountdownCard({super.key, required this.habit});
+
+  final Habit habit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final left = habit.daysLeft(DateTime.now()) ?? 0;
+    final done = habit.isDone;
+    // Pocos días: se resalta con el color del hábito relleno.
+    final urgent = !done && left <= 7;
+    final color = habit.displayColor;
+    final fg = urgent ? Colors.white : AppColors.ink;
+    final headline = done
+        ? l.countdownDoneLabel
+        : left < 0
+        ? l.countdownOverdue(-left)
+        : left == 0
+        ? l.countdownToday
+        : '$left';
+    return Semantics(
+      button: true,
+      label: '${habit.name}, $headline',
+      child: Material(
+        color: urgent ? color : color.withValues(alpha: done ? 0.06 : 0.12),
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CountdownDetailScreen(habit: habit),
+            ),
+          ),
+          child: SizedBox(
+            width: 150,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    habit.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: fg,
+                      fontWeight: FontWeight.w700,
+                      decoration: done ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          headline,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: fg,
+                            fontSize: left > 0 && !done ? 30 : 16,
+                            fontWeight: FontWeight.w800,
+                            height: 1.1,
+                          ),
+                        ),
+                      ),
+                      if (!done && left > 0) ...[
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            l.daysLeftNumber(left),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: fg.withValues(alpha: 0.85),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

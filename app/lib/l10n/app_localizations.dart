@@ -1111,6 +1111,252 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya lo compré, actualizar'**
   String get webLockedRefresh;
+
+  /// No description provided for @newCountdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cuenta regresiva'**
+  String get newCountdown;
+
+  /// No description provided for @editCountdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cuenta regresiva'**
+  String get editCountdown;
+
+  /// No description provided for @addMenuTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres crear?'**
+  String get addMenuTitle;
+
+  /// No description provided for @addMenuHabit.
+  ///
+  /// In es, this message translates to:
+  /// **'Hábito'**
+  String get addMenuHabit;
+
+  /// No description provided for @addMenuHabitHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se marca cada día y suma rachas'**
+  String get addMenuHabitHint;
+
+  /// No description provided for @addMenuCountdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta regresiva'**
+  String get addMenuCountdown;
+
+  /// No description provided for @addMenuCountdownHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta los días hacia una fecha y te avisa'**
+  String get addMenuCountdownHint;
+
+  /// No description provided for @countdownsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas regresivas'**
+  String get countdownsSection;
+
+  /// No description provided for @countdownNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (ej. Cancelar Netflix)'**
+  String get countdownNameLabel;
+
+  /// No description provided for @countdownDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha objetivo'**
+  String get countdownDate;
+
+  /// No description provided for @countdownInDays.
+  ///
+  /// In es, this message translates to:
+  /// **'En {n} días'**
+  String countdownInDays(int n);
+
+  /// No description provided for @countdownRemind.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisarme'**
+  String get countdownRemind;
+
+  /// No description provided for @remindBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{El mismo día} =1{1 día antes} other{{n} días antes}}'**
+  String remindBefore(int n);
+
+  /// No description provided for @remindOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro…'**
+  String get remindOther;
+
+  /// No description provided for @remindCustomTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuántos días antes?'**
+  String get remindCustomTitle;
+
+  /// No description provided for @remindCustomLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get remindCustomLabel;
+
+  /// No description provided for @remindTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora del aviso'**
+  String get remindTime;
+
+  /// No description provided for @remindEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisarme también por correo'**
+  String get remindEmail;
+
+  /// No description provided for @validationCountdownDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una fecha de hoy o posterior.'**
+  String get validationCountdownDate;
+
+  /// No description provided for @validationRemindDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número de 0 a 365.'**
+  String get validationRemindDays;
+
+  /// No description provided for @daysLeftNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{día restante} other{días restantes}}'**
+  String daysLeftNumber(int n);
+
+  /// No description provided for @countdownToday.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Es hoy!'**
+  String get countdownToday;
+
+  /// No description provided for @countdownOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Venció hace {n, plural, =1{1 día} other{{n} días}}'**
+  String countdownOverdue(int n);
+
+  /// No description provided for @countdownDoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecha'**
+  String get countdownDoneLabel;
+
+  /// No description provided for @countdownDueOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}'**
+  String countdownDueOn(String date);
+
+  /// No description provided for @countdownStartedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Inició el {date}'**
+  String countdownStartedOn(String date);
+
+  /// No description provided for @countdownReminders.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get countdownReminders;
+
+  /// No description provided for @countdownNoReminders.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin avisos'**
+  String get countdownNoReminders;
+
+  /// No description provided for @markDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo hice'**
+  String get markDone;
+
+  /// No description provided for @reopen.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrir'**
+  String get reopen;
+
+  /// No description provided for @postponeDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Posponer {n} días'**
+  String postponeDays(int n);
+
+  /// No description provided for @deleteCountdownTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar cuenta regresiva?'**
+  String get deleteCountdownTitle;
+
+  /// No description provided for @deleteCountdownBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrará \"{name}\" y sus avisos.'**
+  String deleteCountdownBody(String name);
+
+  /// No description provided for @reminderTitleToday.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: ¡es hoy!'**
+  String reminderTitleToday(String name);
+
+  /// No description provided for @reminderTitleOne.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: falta 1 día'**
+  String reminderTitleOne(String name);
+
+  /// No description provided for @reminderTitleMany.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: faltan {count} días'**
+  String reminderTitleMany(String name, int count);
+
+  /// No description provided for @reminderBodyDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}.'**
+  String reminderBodyDue(String date);
+
+  /// No description provided for @reminderBodyToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy es la fecha límite.'**
+  String get reminderBodyToday;
+
+  /// No description provided for @reminderChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas regresivas'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos antes de la fecha de tus cuentas regresivas'**
+  String get reminderChannelDesc;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa las notificaciones de Rayita en los ajustes del teléfono para recibir los avisos.'**
+  String get notificationsDenied;
 }
 
 class _AppLocalizationsDelegate

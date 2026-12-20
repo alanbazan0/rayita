@@ -9,6 +9,7 @@ import 'google_auth.dart';
 import 'window_focus.dart';
 import 'locale.dart';
 import 'models.dart';
+import 'reminders.dart';
 
 /// Inicio de sesión de Google en Android/iOS (en web se usa el botón oficial).
 final googleAuthProvider = Provider<GoogleAuthService>(
@@ -113,6 +114,7 @@ class AuthNotifier extends AsyncNotifier<User?> {
     }
     // Que la próxima vez Google deje elegir la cuenta (no aplica en web).
     state = const AsyncData(null);
+    unawaited(ref.read(reminderServiceProvider).cancelAll());
     if (!kIsWeb) unawaited(ref.read(googleAuthProvider).signOut());
   }
 }
@@ -136,7 +138,39 @@ final authProvider = AsyncNotifierProvider<AuthNotifier, User?>(
 
 class HabitsNotifier extends AsyncNotifier<List<Habit>> {
   @override
-  Future<List<Habit>> build() => ref.read(apiProvider).habits();
+  Future<List<Habit>> build() async {
+    final habits = await ref.read(apiProvider).habits();
+    unawaited(_syncReminders(habits));
+    return habits;
+  }
+
+  String get _languageCode => effectiveLanguageCode(ref.read(localeProvider));
+
+  /// Reprograma en el teléfono los avisos de las cuentas regresivas pendientes.
+  Future<void> _syncReminders(List<Habit> habits) =>
+      ref.read(reminderServiceProvider).sync(habits, _languageCode);
+
+  Future<void> createCountdown(CountdownForm form) async {
+    await ref.read(apiProvider).createCountdown(form, _languageCode);
+    await _reload();
+  }
+
+  Future<void> editCountdown(int id, CountdownForm form) async {
+    await ref.read(apiProvider).updateCountdown(id, form, _languageCode);
+    await _reload();
+  }
+
+  /// "Ya lo hice" (done = true) o reabrir (false).
+  Future<void> setCountdownDone(int id, bool done) async {
+    await ref.read(apiProvider).patchCountdown(id, done: done);
+    await _reload();
+  }
+
+  /// Cambia la fecha objetivo (posponer); los avisos se vuelven a armar con la nueva.
+  Future<void> postponeCountdown(int id, String targetDate) async {
+    await ref.read(apiProvider).patchCountdown(id, targetDate: targetDate);
+    await _reload();
+  }
 
   /// Tras crear, editar o borrar un hábito se vuelve a pedir todo lo suyo: la
   /// lista y también sus estadísticas y marcas (la meta o los días activos

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminStatsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ConfigController;
+use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HabitController;
 use App\Http\Controllers\HabitLogController;
@@ -40,6 +41,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Todo lo demás exige correo verificado.
     Route::middleware(EnsureEmailVerified::class)->group(function () {
         Route::post('/purchases/verify', [PurchaseController::class, 'verify'])->middleware('throttle:10,1');
+
+        // Avisos push de las cuentas regresivas (solo la app móvil los usa).
+        Route::put('/device', [DeviceController::class, 'store'])->middleware('throttle:30,1');
+        Route::delete('/device', [DeviceController::class, 'destroy'])->middleware('throttle:30,1');
 
         // La web solo es para quienes quitaron los anuncios (ver EnsureWebAccess).
         Route::middleware(EnsureWebAccess::class)->group(function () {

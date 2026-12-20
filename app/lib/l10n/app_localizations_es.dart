@@ -629,4 +629,173 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get webLockedRefresh => 'Ya lo compré, actualizar';
+
+  @override
+  String get newCountdown => 'Nueva cuenta regresiva';
+
+  @override
+  String get editCountdown => 'Editar cuenta regresiva';
+
+  @override
+  String get addMenuTitle => '¿Qué quieres crear?';
+
+  @override
+  String get addMenuHabit => 'Hábito';
+
+  @override
+  String get addMenuHabitHint => 'Se marca cada día y suma rachas';
+
+  @override
+  String get addMenuCountdown => 'Cuenta regresiva';
+
+  @override
+  String get addMenuCountdownHint =>
+      'Cuenta los días hacia una fecha y te avisa';
+
+  @override
+  String get countdownsSection => 'Cuentas regresivas';
+
+  @override
+  String get countdownNameLabel => 'Nombre (ej. Cancelar Netflix)';
+
+  @override
+  String get countdownDate => 'Fecha objetivo';
+
+  @override
+  String countdownInDays(int n) {
+    return 'En $n días';
+  }
+
+  @override
+  String get countdownRemind => 'Avisarme';
+
+  @override
+  String remindBefore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n días antes',
+      one: '1 día antes',
+      zero: 'El mismo día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindOther => 'Otro…';
+
+  @override
+  String get remindCustomTitle => '¿Cuántos días antes?';
+
+  @override
+  String get remindCustomLabel => 'Días';
+
+  @override
+  String get remindTime => 'Hora del aviso';
+
+  @override
+  String get remindEmail => 'Avisarme también por correo';
+
+  @override
+  String get validationCountdownDate => 'Elige una fecha de hoy o posterior.';
+
+  @override
+  String get validationRemindDays => 'Escribe un número de 0 a 365.';
+
+  @override
+  String daysLeftNumber(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'días restantes',
+      one: 'día restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownToday => '¡Es hoy!';
+
+  @override
+  String countdownOverdue(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n días',
+      one: '1 día',
+    );
+    return 'Venció hace $_temp0';
+  }
+
+  @override
+  String get countdownDoneLabel => 'Hecha';
+
+  @override
+  String countdownDueOn(String date) {
+    return 'Vence el $date';
+  }
+
+  @override
+  String countdownStartedOn(String date) {
+    return 'Inició el $date';
+  }
+
+  @override
+  String get countdownReminders => 'Avisos';
+
+  @override
+  String get countdownNoReminders => 'Sin avisos';
+
+  @override
+  String get markDone => 'Ya lo hice';
+
+  @override
+  String get reopen => 'Reabrir';
+
+  @override
+  String postponeDays(int n) {
+    return 'Posponer $n días';
+  }
+
+  @override
+  String get deleteCountdownTitle => '¿Eliminar cuenta regresiva?';
+
+  @override
+  String deleteCountdownBody(String name) {
+    return 'Se borrará \"$name\" y sus avisos.';
+  }
+
+  @override
+  String reminderTitleToday(String name) {
+    return '$name: ¡es hoy!';
+  }
+
+  @override
+  String reminderTitleOne(String name) {
+    return '$name: falta 1 día';
+  }
+
+  @override
+  String reminderTitleMany(String name, int count) {
+    return '$name: faltan $count días';
+  }
+
+  @override
+  String reminderBodyDue(String date) {
+    return 'Vence el $date.';
+  }
+
+  @override
+  String get reminderBodyToday => 'Hoy es la fecha límite.';
+
+  @override
+  String get reminderChannelName => 'Cuentas regresivas';
+
+  @override
+  String get reminderChannelDesc =>
+      'Avisos antes de la fecha de tus cuentas regresivas';
+
+  @override
+  String get notificationsDenied =>
+      'Activa las notificaciones de Rayita en los ajustes del teléfono para recibir los avisos.';
 }

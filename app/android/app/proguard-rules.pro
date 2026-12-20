@@ -15,3 +15,14 @@
 -keep class * extends androidx.room.RoomDatabase
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
 -dontwarn androidx.room.paging.**
+
+# flutter_local_notifications guarda los avisos programados con Gson (reflexión): sin estas
+# reglas, R8 renombra sus clases y los avisos dejan de leerse tras reiniciar o actualizar.
+-keep class com.dexterous.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keepclassmembers,allowobfuscation class * {
+  @com.google.gson.annotations.SerializedName <fields>;
+}

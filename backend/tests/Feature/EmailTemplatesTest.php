@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\BrandedMail;
+use App\Mail\CountdownReminderMail;
 use App\Mail\PasswordChangedMail;
 use App\Mail\PasswordResetCodeMail;
 use App\Mail\VerificationCodeMail;
@@ -21,6 +22,7 @@ class EmailTemplatesTest extends TestCase
             'restablecer' => [new PasswordResetCodeMail('730264', 'Ana', 15)],
             'contraseña cambiada' => [new PasswordChangedMail('Ana', '29 de noviembre de 2026, 14:35 UTC')],
             'bienvenida' => [new WelcomeMail('Ana')],
+            'cuenta regresiva' => [new CountdownReminderMail('Ana', 'Cancelar Netflix: faltan 3 días', 'Vence el 22 de diciembre de 2026.')],
         ];
     }
 

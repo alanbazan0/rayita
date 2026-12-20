@@ -43,6 +43,11 @@ return [
         'service_account_b64' => env('GOOGLE_PLAY_SERVICE_ACCOUNT_B64'),
     ],
 
+    // Firebase Cloud Messaging: llave JSON de la cuenta de servicio, en base64. Sin ella no se envían push.
+    'fcm' => [
+        'service_account_b64' => env('FCM_SERVICE_ACCOUNT_B64'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

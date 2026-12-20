@@ -196,5 +196,133 @@
   "webLockedBody": "This web version is available to accounts that bought “Remove ads” in the Android app. Buy it there and sign in again with the same account.",
   "webWelcomeSubtitle": "The web version is for people who removed the ads in the Android app. Sign in with your account.",
   "webLockedPlay": "Open in Google Play",
-  "webLockedRefresh": "I already bought it, refresh"
+  "webLockedRefresh": "I already bought it, refresh",
+  "newCountdown": "New countdown",
+  "editCountdown": "Edit countdown",
+  "addMenuTitle": "What do you want to create?",
+  "addMenuHabit": "Habit",
+  "addMenuHabitHint": "Checked off every day, builds streaks",
+  "addMenuCountdown": "Countdown",
+  "addMenuCountdownHint": "Counts the days to a date and reminds you",
+  "countdownsSection": "Countdowns",
+  "countdownNameLabel": "Name (e.g. Cancel Netflix)",
+  "countdownDate": "Target date",
+  "countdownInDays": "In {n} days",
+  "@countdownInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownRemind": "Remind me",
+  "remindBefore": "{n, plural, =0{On the day} =1{1 day before} other{{n} days before}}",
+  "@remindBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "remindOther": "Other…",
+  "remindCustomTitle": "How many days before?",
+  "remindCustomLabel": "Days",
+  "remindTime": "Reminder time",
+  "remindEmail": "Also remind me by email",
+  "validationCountdownDate": "Pick today or a later date.",
+  "validationRemindDays": "Enter a number from 0 to 365.",
+  "daysLeftNumber": "{n, plural, =1{day left} other{days left}}",
+  "@daysLeftNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownToday": "It's today!",
+  "countdownOverdue": "Overdue by {n, plural, =1{1 day} other{{n} days}}",
+  "@countdownOverdue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownDoneLabel": "Done",
+  "countdownDueOn": "Due on {date}",
+  "@countdownDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownStartedOn": "Started on {date}",
+  "@countdownStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownReminders": "Reminders",
+  "countdownNoReminders": "No reminders",
+  "markDone": "Mark as done",
+  "reopen": "Reopen",
+  "postponeDays": "Postpone {n} days",
+  "@postponeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCountdownTitle": "Delete countdown?",
+  "deleteCountdownBody": "\"{name}\" and its reminders will be deleted.",
+  "@deleteCountdownBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleToday": "{name}: it's today!",
+  "@reminderTitleToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleOne": "{name}: 1 day left",
+  "@reminderTitleOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTitleMany": "{name}: {count} days left",
+  "@reminderTitleMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderBodyDue": "Due on {date}.",
+  "@reminderBodyDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodyToday": "Today is the deadline.",
+  "reminderChannelName": "Countdowns",
+  "reminderChannelDesc": "Reminders before the date of your countdowns",
+  "notificationsDenied": "Turn on Rayita's notifications in your phone settings to get reminders."
 }

@@ -9,6 +9,7 @@ use App\Services\TallyCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class HabitStatsController extends Controller
 {
@@ -25,6 +26,9 @@ class HabitStatsController extends Controller
     public function show(Request $request, Habit $habit): JsonResponse
     {
         abort_unless($habit->user_id === $request->user()->id, 404);
+        if ($habit->isCountdown()) {
+            throw ValidationException::withMessages(['habit' => __('Una cuenta regresiva no tiene rachas.')]);
+        }
 
         $data = $request->validate([
             'today' => ['sometimes', 'date_format:Y-m-d'],
